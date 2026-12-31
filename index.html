@@ -32,12 +32,12 @@ header h1{margin:0;font-size:19px}
 .bsec{background:var(--cl);color:var(--txt);font-size:15px;padding:12px}
 .bd{background:rgba(239,68,68,.15);color:var(--err);font-size:14px;padding:11px}
 .bsm{padding:8px 12px;font-size:13px;border-radius:10px;width:auto}
-.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;border:1px solid rgba(255,255,255,.07)}
-.ch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px}
-.st{font-size:18px;font-weight:700}.ds{font-size:13px;color:var(--mut);margin-top:2px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid rgba(255,255,255,.07);cursor:pointer}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:8px}
+.st{font-size:17px;font-weight:700}.ds{font-size:13px;color:var(--mut);margin-top:3px}
 .pill{font-size:11px;padding:4px 8px;border-radius:8px;font-weight:600;white-space:nowrap}
 .pp{background:rgba(234,179,8,.2);color:var(--warn)}.pd{background:rgba(34,197,94,.2);color:var(--ok)}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{background:var(--cl);padding:4px 9px;border-radius:8px;font-size:12px;font-weight:600}
 .tf{background:rgba(56,189,248,.2);color:var(--acc)}
 .wb{background:rgba(15,23,42,.75);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;border:1px solid rgba(56,189,248,.25)}
@@ -76,7 +76,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 </style>
 </head>
 <body>
-<header><h1>🎣 Дневник Рыбака v10.2</h1><span id="nb" class="badge">Онлайн</span></header>
+<header><h1>🎣 Дневник Рыбака v10.3</h1><span id="nb" class="badge">Онлайн</span></header>
 <div id="toast" class="toast"></div>
 
 <div id="scr-trips" class="box scr act">
@@ -95,7 +95,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 
 <div id="scr-detail" class="box scr">
   <button class="btn bsec bsm" style="margin-bottom:12px" onclick="backToTrips()">← Назад ко всем выездам</button>
-  <div id="tripHeader" class="card"></div>
+  <div id="tripHeader" class="card" style="cursor:default"></div>
   <button id="detSyncBtn" class="btn bw" style="display:none" onclick="syncSingleTripWeather()">🔄 Загрузить погоду и место</button>
   <button class="btn bs bb" onclick="addCatchPoint()">📍 + ДОБАВИТЬ ТОЧКУ / УЛОВ</button>
   <h3 style="margin:16px 0 10px;font-size:17px">Точки и уловы за этот день:</h3>
@@ -103,7 +103,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 </div>
 
 <div id="scr-analytics" class="box scr">
-  <div class="card">
+  <div class="card" style="cursor:default">
     <h3 style="margin-top:0">Фильтры анализа</h3>
     <div class="r2">
       <div><label>Вид рыбы</label><select id="fFish" onchange="renderAnalytics()"><option value="ALL">Вся рыба</option><option value="Щука">Щука</option><option value="Судак">Судак</option><option value="Окунь">Окунь</option><option value="Жерех">Жерех</option></select></div>
@@ -115,12 +115,12 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 </div>
 
 <div id="scr-settings" class="box scr">
-  <div class="card">
+  <div class="card" style="cursor:default">
     <h3 style="margin-top:0">Автор приложения</h3>
     <p style="font-size:13px;color:var(--mut);margin-top:0">Программа создана: <b>Nutty Fisher — рыбалка с гидом</b>.</p>
     <button type="button" class="btn bp" onclick="openTelegram()">✈️ Открыть канал в Telegram (@Nutty_Fish)</button>
   </div>
-  <div class="card">
+  <div class="card" style="cursor:default">
     <h3 style="margin-top:0">Резервная копия базы</h3>
     <p style="font-size:13px;color:var(--mut);margin-top:0">Сохраняйте копию в «Файлы» на телефон, чтобы не потерять записи.</p>
     <button class="btn bsec" style="margin-bottom:10px" onclick="exportData()">⬇️ Сохранить базу в файл (JSON)</button>
@@ -189,7 +189,6 @@ const FB_COORDS={lat:59.9386,lon:30.3141};
 let trips=JSON.parse(localStorage.getItem('fishing_trips_v4')||'[]'),actTrip=null,actCatch=null,tmpRat=3,tmpFish={};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(()=>{});
 
-// Автоподбор расширения фото (.jpg / .jpeg / .JPG / .JPEG)
 (function(){
   const img=document.getElementById('authorPic');
   const variants=['./author.jpeg','./Author.jpg','./Author.jpeg','./author.JPG','./author.JPEG'];
@@ -200,13 +199,10 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(
   };
 })();
 
-// Открытие напрямую в приложении Telegram
 function openTelegram(){
   const domain='Nutty_Fish';
   window.location.href='tg://resolve?domain='+domain;
-  setTimeout(()=>{
-    window.open(['https://','t.me/','Nutty_Fish'].join(''),'_blank');
-  },700);
+  setTimeout(()=>{window.open(['https://','t.me/','Nutty_Fish'].join(''),'_blank')},700);
 }
 
 function updNet(){const b=document.getElementById('nb');b.textContent=navigator.onLine?'Онлайн':'Офлайн';b.classList.toggle('off',!navigator.onLine)}
@@ -363,22 +359,35 @@ async function syncSingleTripWeather(){
   const b=document.getElementById('detSyncBtn');b.disabled=true;b.textContent='⏳ Загружаю...';
   try{if(await fetchWeather(actTrip,false))toast('Погода и место загружены!')}finally{b.disabled=false;b.textContent='🔄 Загрузить погоду и место';renderDetail()}
 }
+
+// Компактный список рыбалок (без громоздкого блока погоды, с подсчетом пойманных рыб)
 function renderTrips(){
   const l=document.getElementById('tripsList'),pc=trips.filter(t=>!t.weatherLoaded).length,sb=document.getElementById('syncBtn');
   sb.style.display=pc>0?'flex':'none';if(pc>0)sb.innerHTML=`🔄 Догрузить погоду и место (${pc})`;
-  if(!trips.length){l.innerHTML='<div class="card" style="text-align:center;color:var(--mut);padding:30px 16px">Нажмите <b>«НАЧАТЬ НОВУЮ РЫБАЛКУ»</b> в начале выезда.</div>';return}
+  if(!trips.length){l.innerHTML='<div class="card" style="text-align:center;color:var(--mut);padding:30px 16px;cursor:default">Нажмите <b>«НАЧАТЬ НОВУЮ РЫБАЛКУ»</b> в начале выезда.</div>';return}
   l.innerHTML=trips.map(t=>{
-    const st='★'.repeat(t.rating)+'☆'.repeat(5-t.rating),fs={};
-    t.catches.forEach(c=>(c.catchItems||[]).forEach(i=>{fs[i.name]=(fs[i.name]||0)+(parseFloat(i.weight)||0)}));
-    const ft=Object.entries(fs).map(([n,w])=>`<span class="tag tf">${n}${w>0?': '+w.toFixed(2).replace(/\.00$/,'')+' кг':''}</span>`).join('');
-    let wb='';
-    if(t.weatherLoaded&&t.weatherSummary){
-      const w=t.weatherSummary;
-      wb=`<div class="wb" style="margin-top:10px;margin-bottom:0"><div class="dp"><div class="pi"><b>Утро 08:00</b><br>${w.morning.temp}°C, ${w.morning.windDir}${w.morning.windMs}м/с<br><span style="color:var(--mut)">${w.morning.cond}</span></div><div class="pi"><b>День 14:00</b><br>${w.day.temp}°C, ${w.day.windDir}${w.day.windMs}м/с<br><span style="color:var(--mut)">${w.day.cond}</span></div><div class="pi"><b>Вечер 20:00</b><br>${w.evening.temp}°C, ${w.evening.windDir}${w.evening.windMs}м/с<br><span style="color:var(--mut)">${w.evening.cond}</span></div></div><div class="tb"><div>🧭 <b>Давление:</b> ${w.pressMm} мм (${w.pressTrend}) • 🌙 ${w.moon}</div><div>🌡 <b>Воздух (3 дн):</b> ${w.tempTrend}</div><div>🌬 <b>Ветер (3д ➔ выезд):</b> ${w.windChain}</div></div></div>`;
-    }
-    return`<div class="card" onclick="openTripDetail('${t.id}')"><div class="ch"><div><div class="st">${t.spotName||'Рыбалка без названия'}</div><div class="ds">${fmtDate(t.date)} • Точек: <b>${t.catches.length}</b> • <span style="color:var(--warn)">${st}</span></div></div><span class="pill ${t.weatherLoaded?'pd':'pp'}">${t.weatherLoaded?'✅ Погода есть':'⏳ Ждет сеть'}</span></div><div class="tags">${ft}</div>${wb}</div>`;
+    const st='★'.repeat(t.rating)+'☆'.repeat(5-t.rating);
+    const fs={};
+    let fishCount=0;
+    t.catches.forEach(c=>{
+      const items=c.catchItems||[];
+      fishCount+=items.length;
+      items.forEach(i=>{fs[i.name]=(fs[i.name]||0)+(parseFloat(i.weight)||0)});
+    });
+    const ft=Object.entries(fs).map(([n,w])=>`<span class="tag tf">🐟 ${n}${w>0?': '+w.toFixed(2).replace(/\.00$/,'')+' кг':''}</span>`).join('');
+    return`<div class="card" onclick="openTripDetail('${t.id}')">
+      <div class="ch">
+        <div>
+          <div class="st">${t.spotName||'Рыбалка без названия'}</div>
+          <div class="ds">${fmtDate(t.date)} • Пойманных рыб: <b>${fishCount}</b> • <span style="color:var(--warn)">${st}</span></div>
+        </div>
+        <span class="pill ${t.weatherLoaded?'pd':'pp'}">${t.weatherLoaded?'✅ Погода есть':'⏳ Ждет сеть'}</span>
+      </div>
+      ${ft?`<div class="tags">${ft}</div>`:''}
+    </div>`;
   }).join('');
 }
+
 function openTripDetail(id){actTrip=id;document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));document.getElementById('scr-detail').classList.add('act');renderDetail()}
 function backToTrips(){actTrip=null;switchTab('trips',document.querySelectorAll('.ni')[0])}
 function renderDetail(){
@@ -391,7 +400,7 @@ function renderDetail(){
   }
   document.getElementById('tripHeader').innerHTML=`<div class="ch"><div><div class="st">${tr.spotName||'Рыбалка без названия'}</div><div class="ds">${fmtDate(tr.date)} (старт ${tr.startTime}) • <span style="color:var(--warn)">${st}</span></div></div><button class="btn bsec bsm" onclick="openTripModal()">✏️ Изменить</button></div>${tr.notes?`<div style="font-size:14px;margin-top:6px">📝 ${tr.notes}</div>`:''}${wh}`;
   const cl=document.getElementById('catchesList');
-  if(!tr.catches.length){cl.innerHTML='<div class="card" style="text-align:center;color:var(--mut)">Пока нет точек. Нажмите зеленую кнопку выше.</div>';return}
+  if(!tr.catches.length){cl.innerHTML='<div class="card" style="text-align:center;color:var(--mut);cursor:default">Пока нет точек. Нажмите зеленую кнопку выше.</div>';return}
   cl.innerHTML=tr.catches.map(c=>{
     const ft=(c.catchItems||[]).map(i=>`<span class="tag tf">${i.name}${i.weight?' ('+i.weight+' кг)':''}</span>`).join('');
     const wt=c.waterTemp!==''?`<span class="tag">🌡 Вода: ${c.waterTemp}°C</span>`:'';
@@ -443,13 +452,13 @@ function renderAnalytics(){
   let fl=trips.filter(t=>t.weatherLoaded&&t.weatherSummary);
   if(sf!=='ALL')fl=fl.filter(t=>t.spotName===sf);
   if(ff!=='ALL')fl=fl.filter(t=>t.catches.some(c=>(c.catchItems||[]).some(i=>i.name===ff)));
-  if(!fl.length){out.innerHTML='<div class="card" style="color:var(--mut);text-align:center">Нет выездов с загруженной погодой.</div>';return}
+  if(!fl.length){out.innerHTML='<div class="card" style="color:var(--mut);text-align:center;cursor:default">Нет выездов с загруженной погодой.</div>';return}
   const gt=fl.filter(t=>t.rating>=4),bt=fl.filter(t=>t.rating<=2);
   const avg=(a,fn)=>a.length?(a.reduce((x,y)=>x+fn(y),0)/a.length).toFixed(1):'—';
   const top=a=>{if(!a.length)return'—';const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]};
   const gc=gt.flatMap(t=>t.catches).filter(c=>ff==='ALL'||(c.catchItems||[]).some(i=>i.name===ff));
   let tw=0;fl.forEach(t=>t.catches.forEach(c=>(c.catchItems||[]).forEach(i=>{if(ff==='ALL'||i.name===ff)tw+=parseFloat(i.weight)||0})));
-  out.innerHTML=`<div class="card"><div class="scard" style="margin:0"><div class="stitle">Общий вес (${ff==='ALL'?'вся рыба':ff})</div><div class="sval" style="color:var(--acc);font-size:20px">⚖️ ${tw.toFixed(2).replace(/\.00$/,'')} кг</div></div></div><div class="card"><h3 style="margin-top:0;color:var(--ok)">✅ В ПЛЮС (4–5★: ${gt.length} выездов)</h3><div class="scard"><div class="stitle">Давление и тренд (3 дн)</div><div class="sval" style="color:var(--ok)">${avg(gt,t=>t.weatherSummary.pressMm)} мм (сдвиг: ${avg(gt,t=>t.weatherSummary.pressDiff)} мм)</div></div><div class="scard"><div class="stitle">Лучший ветер и Луна</div><div class="sval">${top(gt.map(t=>t.weatherSummary.windDir))} • ${top(gt.map(t=>t.weatherSummary.moon))}</div></div><div class="scard"><div class="stitle">Рабочая вода и глубина</div><div class="sval">🌡 ${avg(gc.filter(c=>c.waterTemp!==''),c=>+c.waterTemp)}°C • ⚓ ${avg(gc.filter(c=>c.depth!==''),c=>+c.depth)} м</div></div></div><div class="card"><h3 style="margin-top:0;color:var(--err)">⛔ В МИНУС (1–2★: ${bt.length} выездов)</h3><div class="scard"><div class="stitle">Давление при пролетах</div><div class="sval" style="color:var(--err)">${avg(bt,t=>t.weatherSummary.pressMm)} мм (сдвиг: ${avg(bt,t=>t.weatherSummary.pressDiff)} мм)</div></div><div class="scard"><div class="stitle">Неудачный ветер и Луна</div><div class="sval">${top(bt.map(t=>t.weatherSummary.windDir))} • ${top(bt.map(t=>t.weatherSummary.moon))}</div></div></div>`;
+  out.innerHTML=`<div class="card" style="cursor:default"><div class="scard" style="margin:0"><div class="stitle">Общий вес (${ff==='ALL'?'вся рыба':ff})</div><div class="sval" style="color:var(--acc);font-size:20px">⚖️ ${tw.toFixed(2).replace(/\.00$/,'')} кг</div></div></div><div class="card" style="cursor:default"><h3 style="margin-top:0;color:var(--ok)">✅ В ПЛЮС (4–5★: ${gt.length} выездов)</h3><div class="scard"><div class="stitle">Давление и тренд (3 дн)</div><div class="sval" style="color:var(--ok)">${avg(gt,t=>t.weatherSummary.pressMm)} мм (сдвиг: ${avg(gt,t=>t.weatherSummary.pressDiff)} мм)</div></div><div class="scard"><div class="stitle">Лучший ветер и Луна</div><div class="sval">${top(gt.map(t=>t.weatherSummary.windDir))} • ${top(gt.map(t=>t.weatherSummary.moon))}</div></div><div class="scard"><div class="stitle">Рабочая вода и глубина</div><div class="sval">🌡 ${avg(gc.filter(c=>c.waterTemp!==''),c=>+c.waterTemp)}°C • ⚓ ${avg(gc.filter(c=>c.depth!==''),c=>+c.depth)} м</div></div></div><div class="card" style="cursor:default"><h3 style="margin-top:0;color:var(--err)">⛔ В МИНУС (1–2★: ${bt.length} выездов)</h3><div class="scard"><div class="stitle">Давление при пролетах</div><div class="sval" style="color:var(--err)">${avg(bt,t=>t.weatherSummary.pressMm)} мм (сдвиг: ${avg(bt,t=>t.weatherSummary.pressDiff)} мм)</div></div><div class="scard"><div class="stitle">Неудачный ветер и Луна</div><div class="sval">${top(bt.map(t=>t.weatherSummary.windDir))} • ${top(bt.map(t=>t.weatherSummary.moon))}</div></div></div>`;
 }
 function copyForAI(){
   if(!trips.length)return;
