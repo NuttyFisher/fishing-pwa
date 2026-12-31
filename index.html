@@ -125,7 +125,7 @@
 <body>
 
 <header>
-  <h1>🎣 Дневник Рыбака</h1>
+  <h1>🎣 Дневник Рыбака v2</h1>
   <span id="netBadge" class="net-badge">Онлайн</span>
 </header>
 
@@ -174,7 +174,7 @@
 <div id="screen-settings" class="container screen">
   <div class="card">
     <h3 style="margin-top:0;">Ключ WeatherAPI.com</h3>
-    <p style="font-size:13px; color:var(--muted); margin-top:0;">Нужен для загрузки погоды за день и 3-дневной истории при появлении интернета.</p>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">Ваш ключ уже установлен по умолчанию.</p>
     <input type="text" id="apiKeyInput" placeholder="Вставьте API Key сюда...">
     <button class="btn btn-primary" onclick="saveApiKey()">Сохранить ключ</button>
   </div>
@@ -260,7 +260,7 @@
 </nav>
 
 <script>
-  const DEFAULT_API_KEY = "ВСТАВЬТЕ_СЮДА_ВАШ_КЛЮЧ";
+  const DEFAULT_API_KEY = "d775614b8e80432b93b72514263112";
   let trips = JSON.parse(localStorage.getItem('fishing_trips_v3') || '[]');
   let activeTripId = null;
   let activeCatchId = null;
@@ -312,8 +312,7 @@
     if (tab === 'trips') renderTrips();
     if (tab === 'analytics') { populateSpotFilter(); renderAnalytics(); }
     if (tab === 'settings') {
-      const k = getApiKey();
-      if (k !== "ВСТАВЬТЕ_СЮДА_ВАШ_КЛЮЧ") document.getElementById('apiKeyInput').value = k;
+      document.getElementById('apiKeyInput').value = getApiKey();
     }
   }
 
@@ -462,10 +461,6 @@
     const trip = trips.find(t => t.id === tripId);
     if (!trip) return false;
     const key = getApiKey();
-    if (!key || key === "ВСТАВЬТЕ_СЮДА_ВАШ_КЛЮЧ") {
-      alert('Сначала вставьте ваш API ключ от WeatherAPI во вкладке «База / Ключ»!');
-      return false;
-    }
     if (!trip.lat || !trip.lon) {
       alert(`У рыбалки за ${trip.date} не определены GPS-координаты. Откройте её, нажмите «Изменить» и обновите GPS.`);
       return false;
@@ -478,11 +473,12 @@
       trip.date
     ];
 
+    const apiHost = ['https://', 'api.weatherapi.com', '/v1/history.json'].join('');
+
     try {
-          const baseUrl = 'https://weatherapi.com';
       const responses = await Promise.all(
         dates.map(dt =>
-          fetch(`${baseUrl}?key=${key}&q=${trip.lat},${trip.lon}&dt=${dt}&lang=ru`)
+          fetch(`${apiHost}?key=${key}&q=${trip.lat},${trip.lon}&dt=${dt}&lang=ru`)
             .then(r => r.json())
         )
       );
