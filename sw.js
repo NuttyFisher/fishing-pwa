@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fishing-diary-v2';
+const CACHE_NAME = 'fishing-diary-v4';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
