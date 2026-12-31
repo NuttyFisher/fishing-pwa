@@ -136,20 +136,18 @@
 <body>
 
 <header>
-  <h1>🎣 Дневник Рыбака v4</h1>
+  <h1>🎣 Дневник Рыбака v5</h1>
   <span id="netBadge" class="net-badge">Онлайн</span>
 </header>
 
 <div id="toast" class="toast">Сообщение</div>
 
-<!-- ЭКРАН 1: ДНИ РЫБАЛКИ -->
 <div id="screen-trips" class="container screen active">
   <button class="btn btn-primary btn-big" onclick="startNewTrip()">🎣 НАЧАТЬ НОВУЮ РЫБАЛКУ</button>
   <button id="syncBtn" class="btn btn-warning" style="display:none;" onclick="syncAllWeather()">🔄 Догрузить погоду</button>
   <div id="tripsList"></div>
 </div>
 
-<!-- ЭКРАН 2: ВНУТРИ КОНКРЕТНОГО ДНЯ -->
 <div id="screen-trip-detail" class="container screen">
   <button class="btn btn-secondary btn-small" style="margin-bottom: 12px;" onclick="backToTrips()">← Назад ко всем выездам</button>
   <div id="tripHeaderCard" class="card"></div>
@@ -159,7 +157,6 @@
   <div id="catchesList"></div>
 </div>
 
-<!-- ЭКРАН 3: АНАЛИТИКА -->
 <div id="screen-analytics" class="container screen">
   <div class="card">
     <h3 style="margin-top:0;">Фильтры анализа</h3>
@@ -186,7 +183,6 @@
   <button class="btn btn-primary" style="margin-top: 12px;" onclick="copyForAI()">📋 Скопировать все выезды для разбора с ИИ</button>
 </div>
 
-<!-- ЭКРАН 4: НАСТРОЙКИ И БАЗА -->
 <div id="screen-settings" class="container screen">
   <div class="card">
     <h3 style="margin-top:0;">Ключ WeatherAPI.com</h3>
@@ -203,7 +199,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКА ДНЯ -->
 <div id="tripModal" class="modal">
   <div class="modal-content">
     <div class="modal-head">
@@ -230,7 +225,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКА ТОЧКИ, ПОГОДЫ И ВЕСА РЫБЫ -->
 <div id="catchModal" class="modal">
   <div class="modal-content">
     <div class="modal-head">
@@ -238,7 +232,6 @@
       <button class="close-btn" onclick="closeCatchModal()">&times;</button>
     </div>
 
-    <!-- БЛОК ПОГОДЫ НА МОМЕНТ ЭТОЙ ТОЧКИ -->
     <div id="catchWeatherBox" class="weather-box"></div>
 
     <div id="catchGpsStatus" style="font-size:13px; color:var(--accent); margin-bottom:10px;"></div>
@@ -365,6 +358,27 @@
     return { date: `${yyyy}-${mm}-${dd}`, time: `${hh}:${min}`, hour: now.getHours() };
   }
 
+  // Поиск последней введенной температуры воды (сначала в текущем дне, затем в предыдущих выездах)
+  function getLastWaterTemp(currentTrip) {
+    if (currentTrip && currentTrip.catches) {
+      for (let c of currentTrip.catches) {
+        if (c.waterTemp !== '' && c.waterTemp !== null && c.waterTemp !== undefined) {
+          return c.waterTemp;
+        }
+      }
+    }
+    for (let t of trips) {
+      if (t.catches) {
+        for (let c of t.catches) {
+          if (c.waterTemp !== '' && c.waterTemp !== null && c.waterTemp !== undefined) {
+            return c.waterTemp;
+          }
+        }
+      }
+    }
+    return '';
+  }
+
   function startNewTrip() {
     const t = getNowStrings();
     const newTrip = {
@@ -425,15 +439,17 @@
     const trip = trips.find(t => t.id === activeTripId);
     if (!trip) return;
     const t = getNowStrings();
+    const inheritedWaterTemp = getLastWaterTemp(trip);
+
     const newCatch = {
       id: Date.now().toString(), time: t.time, hour: t.hour,
       lat: trip.lat, lon: trip.lon, exactGps: false,
-      placeName: '', catchItems: [], waterTemp: '', depth: '', notes: ''
+      placeName: '', catchItems: [], waterTemp: inheritedWaterTemp, depth: '', notes: ''
     };
     trip.catches.unshift(newCatch);
     saveTrips();
     openCatchModal(newCatch.id);
-    showToast('Точка добавлена!');
+    showToast(inheritedWaterTemp !== '' ? `Точка добавлена (вода ${inheritedWaterTemp}°C из прошлой записи)` : 'Точка добавлена!');
 
     getSafePosition(
       (lat, lon) => {
@@ -444,7 +460,6 @@
       () => updateCatchModalGpsText(newCatch)
     );
 
-    // Если погода за день еще не была загружена и есть интернет — грузим сразу!
     if (!trip.weatherLoaded && navigator.onLine) {
       fetchWeatherForTrip(trip.id).then(() => {
         renderTripDetail();
