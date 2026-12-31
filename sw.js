@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fishing-diary-v7';
+const CACHE_NAME = 'fishing-diary-v8';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
@@ -16,7 +16,7 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.url.includes('weatherapi.com')) {
+  if (e.request.url.includes('open-meteo.com')) {
     return;
   }
   e.respondWith(
