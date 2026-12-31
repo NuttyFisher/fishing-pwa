@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fishing-diary-v9';
+const CACHE_NAME = 'fishing-diary-v10';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
@@ -16,7 +16,8 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.url.includes('open-meteo.com') || e.request.url.includes('bigdatacloud.net')) {
+  const u = e.request.url;
+  if (u.includes('open-meteo.com') || u.includes('bigdatacloud.net') || u.includes('openstreetmap.org')) {
     return;
   }
   e.respondWith(
