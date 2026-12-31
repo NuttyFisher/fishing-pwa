@@ -479,9 +479,10 @@
     ];
 
     try {
+          const baseUrl = 'https://weatherapi.com';
       const responses = await Promise.all(
         dates.map(dt =>
-          fetch(`https://weatherapi.com{key}&q=${trip.lat},${trip.lon}&dt=${dt}&lang=ru`)
+          fetch(`${baseUrl}?key=${key}&q=${trip.lat},${trip.lon}&dt=${dt}&lang=ru`)
             .then(r => r.json())
         )
       );
