@@ -39,8 +39,9 @@ header h1{margin:0;font-size:19px}
 .pi{background:rgba(30,41,59,.8);padding:6px 4px;border-radius:8px;font-size:12px}
 .tb{border-top:1px solid rgba(255,255,255,.08);padding-top:8px;margin-top:8px;color:#cbd5e1}
 .ci{background:rgba(15,23,42,.7);border-left:3px solid var(--acc);border-radius:10px;padding:12px;margin-bottom:10px;cursor:pointer}
-.chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px}
 .ctime{font-weight:700;color:var(--acc);font-size:15px}
+.maplink{display:inline-flex;align-items:center;gap:4px;background:rgba(234,179,8,.15);color:#facc15;border:1px solid rgba(250,204,21,.35);padding:4px 8px;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none}
 label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px;font-weight:600}
 input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--cl);color:var(--txt);padding:12px;border-radius:10px;font-size:16px;margin-bottom:14px;font-family:inherit}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -69,7 +70,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 </style>
 </head>
 <body>
-<header><h1>🎣 Дневник Рыбака v9</h1><span id="nb" class="badge">Онлайн</span></header>
+<header><h1>🎣 Дневник Рыбака v10</h1><span id="nb" class="badge">Онлайн</span></header>
 <div id="toast" class="toast"></div>
 
 <div id="scr-trips" class="box scr act">
@@ -101,8 +102,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 
 <div id="scr-settings" class="box scr">
   <div class="card">
-    <h3 style="margin-top:0">Автоопределение погоды и места</h3>
-    <p style="font-size:13px;color:var(--mut);margin:0">Работает напрямую без ключей: Open-Meteo (погода и 3-дневная динамика) + BigDataCloud (название водоема и района на русском).</p>
+    <h3 style="margin-top:0">Автоопределение погоды, места и карт</h3>
+    <p style="font-size:13px;color:var(--mut);margin:0">Погода: Open-Meteo (3-дневная динамика). Водоем и район: OpenStreetMap + BigDataCloud. Нажатие на координаты точки открывает Яндекс Карты.</p>
   </div>
   <div class="card">
     <h3 style="margin-top:0">Резервная копия базы</h3>
@@ -118,7 +119,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
     <div class="mh"><h3 style="margin:0">Параметры выезда</h3><button class="cbtn" onclick="closeTripModal()">&times;</button></div>
     <div id="tGps" style="font-size:13px;color:var(--acc);margin-bottom:10px"></div>
     <button type="button" class="btn bsec bsm" style="margin-bottom:14px" onclick="retryTripGps()">📡 Обновить GPS и место</button>
-    <label>Водоем / Район (определяется автоматически)</label><input type="text" id="tSpot" placeholder="Определяю место по GPS...">
+    <label>Водоем / Район (определяется само или впишите)</label><input type="text" id="tSpot" placeholder="Например: Ладога, Кобона">
     <div id="sChips" class="cg"></div>
     <label>Оценка рыбалки за день</label>
     <div class="stars" id="tStars">
@@ -138,7 +139,10 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
   <div class="mc">
     <div class="mh"><h3 style="margin:0">Точка / Улов</h3><button class="cbtn" onclick="closeCatchModal()">&times;</button></div>
     <div id="cWeather" class="wb"></div>
-    <div id="cGps" style="font-size:13px;color:var(--acc);margin-bottom:10px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <div id="cGps" style="font-size:13px;color:var(--acc)"></div>
+      <a id="cMapBtn" href="#" target="_blank" class="maplink">🗺 Открыть в Яндекс Картах ↗</a>
+    </div>
     <button type="button" class="btn bsec bsm" style="margin-bottom:14px" onclick="retryCatchGps()">📡 Поймать GPS точки</button>
     <label>Название точки</label><input type="text" id="cPlace" placeholder="Свал у бакена, коряжник...">
     <label>Пойманная рыба и вес (кг)</label>
@@ -173,6 +177,13 @@ function updNet(){const b=document.getElementById('nb');b.textContent=navigator.
 window.addEventListener('online',updNet);window.addEventListener('offline',updNet);updNet();
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
 function fmtDate(d){if(!d||!d.includes('-'))return d||'';const p=d.split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:d}
+
+// Генерация ссылки для открытия точки в Яндекс Картах
+function yandexMapUrl(lat,lon){
+  const host=['https://','yandex.ru','/maps/'].join('');
+  return `${host}?pt=${lon},${lat}&z=15&l=map`;
+}
+
 function switchTab(t,el){
   document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));
   document.getElementById('scr-'+t).classList.add('act');
@@ -195,21 +206,29 @@ function getLastWater(tr){
   return '';
 }
 
-// Автоматическое определение водоема / района на русском по координатам
+// Надежное определение места на русском (1: OpenStreetMap Nominatim, 2: BigDataCloud)
 async function detectPlaceName(lat,lon){
   try{
-    const host=['https://','a'+'pi.','bigdatacloud.net','/data/reverse-geocode-client'].join('');
-    const data=await fetchTimeout(`${host}?latitude=${lat}&longitude=${lon}&localityLanguage=ru`,6000);
-    const parts=[];
-    if(data.localityInfo&&data.localityInfo.informative){
-      const water=data.localityInfo.informative.find(x=>/озер|рек|залив|водохранилищ|канал|бухт|пруд/i.test(x.name||''));
-      if(water)parts.push(water.name);
+    const osmHost=['https://','nominatim.','openstreetmap.org','/reverse'].join('');
+    const d=await fetchTimeout(`${osmHost}?format=json&lat=${lat}&lon=${lon}&accept-language=ru&zoom=13`,6000);
+    if(d&&d.address){
+      const a=d.address;
+      const water=a.water||a.lake||a.river||a.bay||'';
+      const place=a.village||a.town||a.city||a.municipality||a.county||a.state||'';
+      const arr=[water,place].filter(Boolean);
+      if(arr.length)return arr.join(', ');
     }
-    if(data.locality&&!parts.includes(data.locality))parts.push(data.locality);
-    else if(data.city&&!parts.includes(data.city))parts.push(data.city);
-    if(parts.length===0&&data.principalSubdivision)parts.push(data.principalSubdivision);
-    return parts.join(', ');
-  }catch(e){return ''}
+  }catch(e){}
+  try{
+    const bdcHost=['https://','a'+'pi.','bigdatacloud.net','/data/reverse-geocode-client'].join('');
+    const data=await fetchTimeout(`${bdcHost}?latitude=${lat}&longitude=${lon}&localityLanguage=ru`,5000);
+    const parts=[];
+    if(data.locality)parts.push(data.locality);
+    else if(data.city)parts.push(data.city);
+    if(data.principalSubdivision&&!parts.includes(data.principalSubdivision))parts.push(data.principalSubdivision);
+    if(parts.length)return parts.join(', ');
+  }catch(e){}
+  return '';
 }
 
 async function applyAutoPlace(tr){
@@ -267,7 +286,12 @@ function retryCatchGps(){
   const tr=trips.find(x=>x.id===actTrip),c=tr?.catches.find(x=>x.id===actCatch);if(!c)return;toast('Поиск спутников...');
   getGps((la,lo)=>{c.lat=la;c.lon=lo;c.exactGps=true;if(!tr.exactGps){tr.lat=la;tr.lon=lo;tr.exactGps=true;applyAutoPlace(tr)}saveTrips();updCGps(c);renderDetail();toast('GPS точки обновлен!')},()=>toast('Спутники не пойманы'));
 }
-function updCGps(c){const e=document.getElementById('cGps');e.textContent=c.exactGps?`✅ Точный GPS: ${c.lat}, ${c.lon}`:`📍 Координаты района: ${c.lat}, ${c.lon}`;e.style.color=c.exactGps?'var(--ok)':'var(--warn)'}
+function updCGps(c){
+  const e=document.getElementById('cGps'),m=document.getElementById('cMapBtn');
+  e.textContent=c.exactGps?`✅ GPS: ${c.lat}, ${c.lon}`:`📍 Район: ${c.lat}, ${c.lon}`;
+  e.style.color=c.exactGps?'var(--ok)':'var(--warn)';
+  if(m&&c.lat&&c.lon)m.href=yandexMapUrl(c.lat,c.lon);
+}
 function renderCWeather(tr,c){
   const b=document.getElementById('cWeather');
   if(tr&&tr.weatherLoaded&&tr.hourlyWeather&&tr.hourlyWeather[c.hour]){
@@ -374,7 +398,7 @@ function renderTrips(){
       const w=t.weatherSummary;
       wb=`<div class="wb" style="margin-top:10px;margin-bottom:0"><div class="dp"><div class="pi"><b>Утро 08:00</b><br>${w.morning.temp}°C, ${w.morning.windDir}${w.morning.windMs}м/с<br><span style="color:var(--mut)">${w.morning.cond}</span></div><div class="pi"><b>День 14:00</b><br>${w.day.temp}°C, ${w.day.windDir}${w.day.windMs}м/с<br><span style="color:var(--mut)">${w.day.cond}</span></div><div class="pi"><b>Вечер 20:00</b><br>${w.evening.temp}°C, ${w.evening.windDir}${w.evening.windMs}м/с<br><span style="color:var(--mut)">${w.evening.cond}</span></div></div><div class="tb"><div>🧭 <b>Давление:</b> ${w.pressMm} мм (${w.pressTrend}) • 🌙 ${w.moon}</div><div>🌡 <b>Воздух (3 дн):</b> ${w.tempTrend}</div><div>🌬 <b>Ветер (3д ➔ выезд):</b> ${w.windChain}</div></div></div>`;
     }
-    return`<div class="card" onclick="openTripDetail('${t.id}')"><div class="ch"><div><div class="st">${t.spotName||'Место уточняется...'}</div><div class="ds">${fmtDate(t.date)} • Точек: <b>${t.catches.length}</b> • <span style="color:var(--warn)">${st}</span></div></div><span class="pill ${t.weatherLoaded?'pd':'pp'}">${t.weatherLoaded?'✅ Погода есть':'⏳ Ждет сеть'}</span></div><div class="tags">${ft}</div>${wb}</div>`;
+    return`<div class="card" onclick="openTripDetail('${t.id}')"><div class="ch"><div><div class="st">${t.spotName||'Рыбалка без названия'}</div><div class="ds">${fmtDate(t.date)} • Точек: <b>${t.catches.length}</b> • <span style="color:var(--warn)">${st}</span></div></div><span class="pill ${t.weatherLoaded?'pd':'pp'}">${t.weatherLoaded?'✅ Погода есть':'⏳ Ждет сеть'}</span></div><div class="tags">${ft}</div>${wb}</div>`;
   }).join('');
 }
 function openTripDetail(id){actTrip=id;document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));document.getElementById('scr-detail').classList.add('act');renderDetail()}
@@ -387,7 +411,7 @@ function renderDetail(){
     const w=tr.weatherSummary;
     wh=`<div class="wb" style="margin-top:10px;margin-bottom:0"><div class="dp"><div class="pi"><b>Утро 08:00</b><br>${w.morning.temp}°C, ${w.morning.pressMm}мм<br>${w.morning.windDir}${w.morning.windMs}м/с<br><span style="color:var(--mut)">${w.morning.cond}</span></div><div class="pi"><b>День 14:00</b><br>${w.day.temp}°C, ${w.day.pressMm}мм<br>${w.day.windDir}${w.day.windMs}м/с<br><span style="color:var(--mut)">${w.day.cond}</span></div><div class="pi"><b>Вечер 20:00</b><br>${w.evening.temp}°C, ${w.evening.pressMm}мм<br>${w.evening.windDir}${w.evening.windMs}м/с<br><span style="color:var(--mut)">${w.evening.cond}</span></div></div><div class="tb"><div>📉 <b>Давление (3 дн):</b> ${w.pressTrend} • 🌙 ${w.moon}</div><div>🌡 <b>Воздух (3 дн):</b> ${w.tempTrend}</div><div>🌬 <b>Ветер (3д ➔ выезд):</b> ${w.windChain}</div></div></div>`;
   }
-  document.getElementById('tripHeader').innerHTML=`<div class="ch"><div><div class="st">${tr.spotName||'Место уточняется...'}</div><div class="ds">${fmtDate(tr.date)} (старт ${tr.startTime}) • <span style="color:var(--warn)">${st}</span></div></div><button class="btn bsec bsm" onclick="openTripModal()">✏️ Изменить</button></div>${tr.notes?`<div style="font-size:14px;margin-top:6px">📝 ${tr.notes}</div>`:''}${wh}`;
+  document.getElementById('tripHeader').innerHTML=`<div class="ch"><div><div class="st">${tr.spotName||'Рыбалка без названия'}</div><div class="ds">${fmtDate(tr.date)} (старт ${tr.startTime}) • <span style="color:var(--warn)">${st}</span></div></div><button class="btn bsec bsm" onclick="openTripModal()">✏️ Изменить</button></div>${tr.notes?`<div style="font-size:14px;margin-top:6px">📝 ${tr.notes}</div>`:''}${wh}`;
   const cl=document.getElementById('catchesList');
   if(!tr.catches.length){cl.innerHTML='<div class="card" style="text-align:center;color:var(--mut)">Пока нет точек. Нажмите зеленую кнопку выше.</div>';return}
   cl.innerHTML=tr.catches.map(c=>{
@@ -396,7 +420,8 @@ function renderDetail(){
     const dt=c.depth!==''?`<span class="tag">⚓ Глубина: ${c.depth} м</span>`:'';
     let hwHtml='';
     if(tr.weatherLoaded&&tr.hourlyWeather&&tr.hourlyWeather[c.hour]){const hw=tr.hourlyWeather[c.hour];hwHtml=`<div style="font-size:12px;color:var(--acc);margin-top:6px">🌤 Погода в ${c.time}: ${hw.temp}°C, ${hw.pressMm} мм, ветер ${hw.windDir} ${hw.windMs} м/с (${hw.cond})</div>`}
-    return`<div class="ci" onclick="openCatchModal('${c.id}')"><div class="chead"><span class="ctime">⏰ ${c.time} ${c.placeName?'— '+c.placeName:''}</span><span style="font-size:12px;color:var(--mut)">${c.exactGps?c.lat+', '+c.lon:'Район'}</span></div><div class="tags">${ft}${wt}${dt}</div>${c.notes?`<div style="font-size:14px">${c.notes}</div>`:''}${hwHtml}</div>`;
+    const mapBtn=c.lat&&c.lon?`<a href="${yandexMapUrl(c.lat,c.lon)}" target="_blank" class="maplink" onclick="event.stopPropagation()">🗺 ${c.lat}, ${c.lon} ↗</a>`:'';
+    return`<div class="ci" onclick="openCatchModal('${c.id}')"><div class="chead"><span class="ctime">⏰ ${c.time} ${c.placeName?'— '+c.placeName:''}</span>${mapBtn}</div><div class="tags">${ft}${wt}${dt}</div>${c.notes?`<div style="font-size:14px">${c.notes}</div>`:''}${hwHtml}</div>`;
   }).join('');
 }
 function openTripModal(){
