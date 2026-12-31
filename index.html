@@ -17,6 +17,12 @@ header h1{margin:0;font-size:19px}
 .badge.off{background:rgba(234,179,8,.2);color:var(--warn)}
 .box{padding:16px;max-width:600px;margin:0 auto}
 .scr{display:none}.scr.act{display:block}
+.promo-card{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid rgba(56,189,248,.35);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+.promo-img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid var(--acc);flex-shrink:0;background:var(--cl)}
+.promo-info{flex:1;min-width:0}
+.promo-sub{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+.promo-title{font-size:15px;font-weight:700;color:#fff;margin:2px 0 6px;line-height:1.25}
+.promo-link{display:inline-flex;align-items:center;gap:5px;background:rgba(56,189,248,.18);color:var(--acc);padding:5px 10px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none}
 .btn{width:100%;padding:15px;border:none;border-radius:var(--r);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn:active{transform:scale(.98)}.btn:disabled{opacity:.5}
 .bp{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff}
@@ -70,10 +76,18 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 </style>
 </head>
 <body>
-<header><h1>🎣 Дневник Рыбака v10</h1><span id="nb" class="badge">Онлайн</span></header>
+<header><h1>🎣 Дневник Рыбака v10.1</h1><span id="nb" class="badge">Онлайн</span></header>
 <div id="toast" class="toast"></div>
 
 <div id="scr-trips" class="box scr act">
+  <div class="promo-card">
+    <img src="author.jpg" alt="Nutty Fisher" class="promo-img" onerror="this.style.display='none'">
+    <div class="promo-info">
+      <div class="promo-sub">Программа создана</div>
+      <div class="promo-title">Nutty Fisher — рыбалка с гидом</div>
+      <a href="https://t.me" target="_blank" class="promo-link">✈️ t.me/Nutty_Fish ↗</a>
+    </div>
+  </div>
   <button class="btn bp bb" onclick="startNewTrip()">🎣 НАЧАТЬ НОВУЮ РЫБАЛКУ</button>
   <button id="syncBtn" class="btn bw" style="display:none" onclick="syncAllWeather()">🔄 Догрузить погоду и место</button>
   <div id="tripsList"></div>
@@ -102,8 +116,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 
 <div id="scr-settings" class="box scr">
   <div class="card">
-    <h3 style="margin-top:0">Автоопределение погоды, места и карт</h3>
-    <p style="font-size:13px;color:var(--mut);margin:0">Погода: Open-Meteo (3-дневная динамика). Водоем и район: OpenStreetMap + BigDataCloud. Нажатие на координаты точки открывает Яндекс Карты.</p>
+    <h3 style="margin-top:0">Автор приложения</h3>
+    <p style="font-size:13px;color:var(--mut);margin-top:0">Программа создана: <b>Nutty Fisher — рыбалка с гидом</b>.<br>Канал в Telegram: <a href="https://t.me" target="_blank" style="color:var(--acc)">t.me/Nutty_Fish</a></p>
   </div>
   <div class="card">
     <h3 style="margin-top:0">Резервная копия базы</h3>
@@ -177,13 +191,7 @@ function updNet(){const b=document.getElementById('nb');b.textContent=navigator.
 window.addEventListener('online',updNet);window.addEventListener('offline',updNet);updNet();
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
 function fmtDate(d){if(!d||!d.includes('-'))return d||'';const p=d.split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:d}
-
-// Генерация ссылки для открытия точки в Яндекс Картах
-function yandexMapUrl(lat,lon){
-  const host=['https://','yandex.ru','/maps/'].join('');
-  return `${host}?pt=${lon},${lat}&z=15&l=map`;
-}
-
+function yandexMapUrl(lat,lon){const host=['https://','yandex.ru','/maps/'].join('');return `${host}?pt=${lon},${lat}&z=15&l=map`}
 function switchTab(t,el){
   document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));
   document.getElementById('scr-'+t).classList.add('act');
@@ -205,8 +213,6 @@ function getLastWater(tr){
   for(let t of trips)if(t.catches)for(let c of t.catches)if(c.waterTemp!==''&&c.waterTemp!=null)return c.waterTemp;
   return '';
 }
-
-// Надежное определение места на русском (1: OpenStreetMap Nominatim, 2: BigDataCloud)
 async function detectPlaceName(lat,lon){
   try{
     const osmHost=['https://','nominatim.','openstreetmap.org','/reverse'].join('');
@@ -230,44 +236,26 @@ async function detectPlaceName(lat,lon){
   }catch(e){}
   return '';
 }
-
 async function applyAutoPlace(tr){
   if(!navigator.onLine)return;
   const name=await detectPlaceName(tr.lat,tr.lon);
   if(name&&!tr.spotName){
-    tr.spotName=name;
-    saveTrips();
-    if(actTrip===tr.id){
-      const inp=document.getElementById('tSpot');
-      if(inp&&!inp.value)inp.value=name;
-      renderDetail();
-    }
+    tr.spotName=name;saveTrips();
+    if(actTrip===tr.id){const inp=document.getElementById('tSpot');if(inp&&!inp.value)inp.value=name;renderDetail()}
     renderTrips();
   }
 }
-
 function startNewTrip(){
   const t=nowStr(),nt={id:Date.now().toString(),date:t.date,startTime:t.time,lat:FB_COORDS.lat,lon:FB_COORDS.lon,exactGps:false,spotName:'',rating:3,notes:'',weatherLoaded:false,weatherSummary:null,hourlyWeather:null,catches:[]};
   trips.unshift(nt);saveTrips();openTripDetail(nt.id);openTripModal();toast('День создан! Определяю GPS и место...');
   getGps(
-    (la,lo)=>{
-      nt.lat=la;nt.lon=lo;nt.exactGps=true;saveTrips();updTGps(nt);renderDetail();
-      applyAutoPlace(nt);
-      if(navigator.onLine)fetchWeather(nt.id,true).then(()=>renderDetail());
-    },
-    ()=>{
-      updTGps(nt);
-      applyAutoPlace(nt);
-      if(navigator.onLine)fetchWeather(nt.id,true).then(()=>renderDetail());
-    }
+    (la,lo)=>{nt.lat=la;nt.lon=lo;nt.exactGps=true;saveTrips();updTGps(nt);renderDetail();applyAutoPlace(nt);if(navigator.onLine)fetchWeather(nt.id,true).then(()=>renderDetail())},
+    ()=>{updTGps(nt);applyAutoPlace(nt);if(navigator.onLine)fetchWeather(nt.id,true).then(()=>renderDetail())}
   );
 }
 function retryTripGps(){
   const t=trips.find(x=>x.id===actTrip);if(!t)return;toast('Поиск спутников и места...');
-  getGps((la,lo)=>{
-    t.lat=la;t.lon=lo;t.exactGps=true;t.spotName='';saveTrips();updTGps(t);renderDetail();
-    applyAutoPlace(t);toast('GPS и место обновлены!');
-  },()=>toast('Спутники не отвечают'));
+  getGps((la,lo)=>{t.lat=la;t.lon=lo;t.exactGps=true;t.spotName='';saveTrips();updTGps(t);renderDetail();applyAutoPlace(t);toast('GPS и место обновлены!')},()=>toast('Спутники не отвечают'));
 }
 function updTGps(t){const e=document.getElementById('tGps');e.textContent=t.exactGps?`✅ Точный GPS: ${t.lat}, ${t.lon}`:`📍 Координаты района (${t.lat}, ${t.lon})`;e.style.color=t.exactGps?'var(--ok)':'var(--warn)'}
 function addCatchPoint(){
@@ -275,11 +263,7 @@ function addCatchPoint(){
   const t=nowStr(),wt=getLastWater(tr),nc={id:Date.now().toString(),time:t.time,hour:t.hour,lat:tr.lat,lon:tr.lon,exactGps:false,placeName:'',catchItems:[],waterTemp:wt,depth:'',notes:''};
   tr.catches.unshift(nc);saveTrips();openCatchModal(nc.id);
   toast(wt!==''?`Точка добавлена (вода ${wt}°C)`:'Точка добавлена!');
-  getGps((la,lo)=>{
-    nc.lat=la;nc.lon=lo;nc.exactGps=true;
-    if(!tr.exactGps){tr.lat=la;tr.lon=lo;tr.exactGps=true;applyAutoPlace(tr)}
-    saveTrips();updCGps(nc);renderDetail();
-  },()=>updCGps(nc));
+  getGps((la,lo)=>{nc.lat=la;nc.lon=lo;nc.exactGps=true;if(!tr.exactGps){tr.lat=la;tr.lon=lo;tr.exactGps=true;applyAutoPlace(tr)}saveTrips();updCGps(nc);renderDetail()},()=>updCGps(nc));
   if(!tr.weatherLoaded&&navigator.onLine)fetchWeather(tr.id,true).then(()=>{renderDetail();renderCWeather(tr,nc)});
 }
 function retryCatchGps(){
@@ -306,7 +290,6 @@ async function loadWFromCatch(){
   const ok=await fetchWeather(actTrip,false),tr=trips.find(x=>x.id===actTrip),c=tr?.catches.find(x=>x.id===actCatch);
   if(tr&&c){renderCWeather(tr,c);renderDetail();if(ok)toast('Погода загружена!')}
 }
-
 function degToDir(deg){
   const dirs=['С','С-С-В','С-В','В-С-В','В','В-Ю-В','Ю-В','Ю-Ю-В','Ю','Ю-Ю-З','Ю-З','З-Ю-З','З','З-С-З','С-З','С-С-З'];
   return dirs[Math.round(deg/22.5)%16];
@@ -318,22 +301,16 @@ function wmoText(code){
 function getMoonPhaseRU(dateStr){
   const d=new Date(dateStr+'T12:00:00'),lp=2551443,now=d.getTime()/1000,newMoon=new Date('1970-01-07T20:35:00Z').getTime()/1000;
   const phase=((now-newMoon)%lp)/lp;
-  if(phase<0.0625||phase>=0.9375)return'Новолуние';
-  if(phase<0.1875)return'Растущий серп';
-  if(phase<0.3125)return'Первая четверть';
-  if(phase<0.4375)return'Растущая луна';
-  if(phase<0.5625)return'Полнолуние';
-  if(phase<0.6875)return'Убывающая луна';
-  if(phase<0.8125)return'Последняя четверть';
-  return'Убывающий серп';
+  if(phase<0.0625||phase>=0.9375)return'Новолуние';if(phase<0.1875)return'Растущий серп';
+  if(phase<0.3125)return'Первая четверть';if(phase<0.4375)return'Растущая луна';
+  if(phase<0.5625)return'Полнолуние';if(phase<0.6875)return'Убывающая луна';
+  if(phase<0.8125)return'Последняя четверть';return'Убывающий серп';
 }
 function minusDays(ds,n){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()-n);return d.toISOString().split('T')[0]}
-
 async function fetchTimeout(url,ms=10000){
   const ctrl=new AbortController(),id=setTimeout(()=>ctrl.abort(),ms);
   try{const r=await fetch(url,{signal:ctrl.signal});clearTimeout(id);return await r.json()}catch(e){clearTimeout(id);throw new Error(e.name==='AbortError'?'Таймаут 10 сек. Проверьте интернет.':'Нет связи с сервером.')}
 }
-
 async function fetchWeather(tid,silent=false){
   const tr=trips.find(x=>x.id===tid);if(!tr)return false;
   const la=tr.lat||FB_COORDS.lat,lo=tr.lon||FB_COORDS.lon;
@@ -341,41 +318,20 @@ async function fetchWeather(tid,silent=false){
   const host=['https://','a'+'pi.','open-meteo.com','/v1/forecast'].join('');
   const url=`${host}?latitude=${la}&longitude=${lo}&hourly=temperature_2m,surface_pressure,wind_speed_10m,wind_direction_10m,weather_code&wind_speed_unit=ms&timezone=auto&start_date=${startDt}&end_date=${endDt}`;
   try{
-    if(!tr.spotName){
-      const pName=await detectPlaceName(la,lo);
-      if(pName)tr.spotName=pName;
-    }
+    if(!tr.spotName){const pName=await detectPlaceName(la,lo);if(pName)tr.spotName=pName}
     const data=await fetchTimeout(url,10000);
     if(data.error)throw new Error(data.reason||'Ошибка Open-Meteo');
     const h=data.hourly;
-    const getSample=(idx)=>({
-      temp:Math.round(h.temperature_2m[idx]),
-      pressMm:Math.round(h.surface_pressure[idx]*0.750062),
-      windMs:+(h.wind_speed_10m[idx]).toFixed(1),
-      windDir:degToDir(h.wind_direction_10m[idx]),
-      cond:wmoText(h.weather_code[idx])
-    });
+    const getSample=(idx)=>({temp:Math.round(h.temperature_2m[idx]),pressMm:Math.round(h.surface_pressure[idx]*0.750062),windMs:+(h.wind_speed_10m[idx]).toFixed(1),windDir:degToDir(h.wind_direction_10m[idx]),cond:wmoText(h.weather_code[idx])});
     const d3=getSample(12),d2=getSample(36),d1=getSample(60),d0=getSample(84);
-    const hrs=[];
-    for(let i=72;i<96;i++)hrs.push(getSample(i));
-
+    const hrs=[];for(let i=72;i<96;i++)hrs.push(getSample(i));
     const pd=d0.pressMm-d3.pressMm,td=d0.temp-d3.temp;
     let pt=`Стабильное (${pd>=0?'+':''}${pd} мм)`;if(pd>=5)pt=`Рост (+${pd} мм)`;if(pd<=-5)pt=`Падение (${pd} мм)`;
     let tt=`Ровно (${td>=0?'+':''}${td}°C)`;if(td>=3)tt=`Потепление (+${td}°C)`;if(td<=-3)tt=`Похолодание (${td}°C)`;
-
-    tr.weatherSummary={
-      morning:hrs[8],day:hrs[14],evening:hrs[20],
-      pressMm:d0.pressMm,windDir:d0.windDir,moon:getMoonPhaseRU(tr.date),
-      pressDiff:pd,pressTrend:pt,tempDiff:td,tempTrend:tt,
-      windChain:`${d3.windDir}(${d3.windMs}) ➔ ${d2.windDir}(${d2.windMs}) ➔ ${d1.windDir}(${d1.windMs}) ➔ ${d0.windDir}(${d0.windMs} м/с)`
-    };
-    tr.hourlyWeather=hrs;
-    tr.weatherLoaded=true;
-    saveTrips();
-    return true;
+    tr.weatherSummary={morning:hrs[8],day:hrs[14],evening:hrs[20],pressMm:d0.pressMm,windDir:d0.windDir,moon:getMoonPhaseRU(tr.date),pressDiff:pd,pressTrend:pt,tempDiff:td,tempTrend:tt,windChain:`${d3.windDir}(${d3.windMs}) ➔ ${d2.windDir}(${d2.windMs}) ➔ ${d1.windDir}(${d1.windMs}) ➔ ${d0.windDir}(${d0.windMs} м/с)`};
+    tr.hourlyWeather=hrs;tr.weatherLoaded=true;saveTrips();return true;
   }catch(e){if(!silent)alert('Ошибка: '+e.message);return false}
 }
-
 async function syncAllWeather(){
   const b=document.getElementById('syncBtn'),pend=trips.filter(t=>!t.weatherLoaded);if(!pend.length)return;
   b.disabled=true;b.textContent='⏳ Загружаю погоду и место...';
