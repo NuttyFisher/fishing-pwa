@@ -22,7 +22,7 @@ header h1{margin:0;font-size:19px}
 .promo-info{flex:1;min-width:0}
 .promo-sub{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
 .promo-title{font-size:15px;font-weight:700;color:#fff;margin:2px 0 6px;line-height:1.25}
-.promo-link{display:inline-flex;align-items:center;gap:5px;background:rgba(56,189,248,.18);color:var(--acc);padding:5px 10px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none}
+.promo-link{display:inline-flex;align-items:center;gap:5px;background:rgba(56,189,248,.18);color:var(--acc);padding:5px 10px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;border:none}
 .btn{width:100%;padding:15px;border:none;border-radius:var(--r);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn:active{transform:scale(.98)}.btn:disabled{opacity:.5}
 .bp{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff}
@@ -76,16 +76,16 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 </style>
 </head>
 <body>
-<header><h1>🎣 Дневник Рыбака v10.1</h1><span id="nb" class="badge">Онлайн</span></header>
+<header><h1>🎣 Дневник Рыбака v10.2</h1><span id="nb" class="badge">Онлайн</span></header>
 <div id="toast" class="toast"></div>
 
 <div id="scr-trips" class="box scr act">
   <div class="promo-card">
-    <img src="author.jpg" alt="Nutty Fisher" class="promo-img" onerror="this.style.display='none'">
+    <img id="authorPic" src="./author.jpg" alt="Nutty Fisher" class="promo-img">
     <div class="promo-info">
       <div class="promo-sub">Программа создана</div>
       <div class="promo-title">Nutty Fisher — рыбалка с гидом</div>
-      <a href="https://t.me" target="_blank" class="promo-link">✈️ t.me/Nutty_Fish ↗</a>
+      <button type="button" class="promo-link" onclick="openTelegram()">✈️ t.me/Nutty_Fish ↗</button>
     </div>
   </div>
   <button class="btn bp bb" onclick="startNewTrip()">🎣 НАЧАТЬ НОВУЮ РЫБАЛКУ</button>
@@ -117,7 +117,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 <div id="scr-settings" class="box scr">
   <div class="card">
     <h3 style="margin-top:0">Автор приложения</h3>
-    <p style="font-size:13px;color:var(--mut);margin-top:0">Программа создана: <b>Nutty Fisher — рыбалка с гидом</b>.<br>Канал в Telegram: <a href="https://t.me" target="_blank" style="color:var(--acc)">t.me/Nutty_Fish</a></p>
+    <p style="font-size:13px;color:var(--mut);margin-top:0">Программа создана: <b>Nutty Fisher — рыбалка с гидом</b>.</p>
+    <button type="button" class="btn bp" onclick="openTelegram()">✈️ Открыть канал в Telegram (@Nutty_Fish)</button>
   </div>
   <div class="card">
     <h3 style="margin-top:0">Резервная копия базы</h3>
@@ -187,6 +188,27 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 const FB_COORDS={lat:59.9386,lon:30.3141};
 let trips=JSON.parse(localStorage.getItem('fishing_trips_v4')||'[]'),actTrip=null,actCatch=null,tmpRat=3,tmpFish={};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(()=>{});
+
+// Автоподбор расширения фото (.jpg / .jpeg / .JPG / .JPEG)
+(function(){
+  const img=document.getElementById('authorPic');
+  const variants=['./author.jpeg','./Author.jpg','./Author.jpeg','./author.JPG','./author.JPEG'];
+  let idx=0;
+  img.onerror=function(){
+    if(idx<variants.length){img.src=variants[idx++]}
+    else{img.style.display='none'}
+  };
+})();
+
+// Открытие напрямую в приложении Telegram
+function openTelegram(){
+  const domain='Nutty_Fish';
+  window.location.href='tg://resolve?domain='+domain;
+  setTimeout(()=>{
+    window.open(['https://','t.me/','Nutty_Fish'].join(''),'_blank');
+  },700);
+}
+
 function updNet(){const b=document.getElementById('nb');b.textContent=navigator.onLine?'Онлайн':'Офлайн';b.classList.toggle('off',!navigator.onLine)}
 window.addEventListener('online',updNet);window.addEventListener('offline',updNet);updNet();
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
