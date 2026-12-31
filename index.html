@@ -245,7 +245,7 @@ async function fetchWeather(tid,silent=false){
   const tr=trips.find(x=>x.id===tid);if(!tr)return false;
   const k=getKey(),la=tr.lat||FB_COORDS.lat,lo=tr.lon||FB_COORDS.lon;
   const dates=[minusDays(tr.date,3),minusDays(tr.date,2),minusDays(tr.date,1),tr.date];
-  const host=['https://','weatherapi.com','/v1/history.json'].join('');
+  const host=['https://','api.','weatherapi.com','/v1/history.json'].join('');
   try{
     const res=await Promise.all(dates.map(dt=>fetchTimeout(`${host}?key=${k}&q=${la},${lo}&dt=${dt}&lang=ru`)));
     for(let r of res)if(r.error)throw new Error(r.error.message);
