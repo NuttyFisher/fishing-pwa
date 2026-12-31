@@ -10,242 +10,115 @@
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --success: #22c55e;
-      --warning: #eab308;
-      --danger: #ef4444;
-      --radius: 14px;
+      --bg: #0f172a; --card: #1e293b; --card-light: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+      --accent-dark: #0284c7; --success: #22c55e; --warning: #eab308;
+      --danger: #ef4444; --radius: 14px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      padding: 0 0 85px 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 16px;
-      line-height: 1.4;
+      margin: 0; padding: 0 0 85px 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px; line-height: 1.4;
     }
     header {
-      background: #0b1120;
-      padding: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--card-light);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      background: #0b1120; padding: 14px 16px; display: flex;
+      justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--card-light); position: sticky; top: 0; z-index: 100;
     }
-    header h1 { margin: 0; font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    header h1 { margin: 0; font-size: 19px; font-weight: 700; }
     .net-badge {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-weight: 600;
-      background: rgba(34, 197, 94, 0.2);
-      color: var(--success);
+      font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 600;
+      background: rgba(34, 197, 94, 0.2); color: var(--success);
     }
     .net-badge.offline { background: rgba(234, 179, 8, 0.2); color: var(--warning); }
-
     .container { padding: 16px; max-width: 600px; margin: 0 auto; }
     .screen { display: none; }
     .screen.active { display: block; }
-
-    /* Кнопки */
     .btn {
-      width: 100%;
-      padding: 16px;
-      border: none;
-      border-radius: var(--radius);
-      font-size: 17px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: transform 0.1s, opacity 0.2s;
+      width: 100%; padding: 15px; border: none; border-radius: var(--radius);
+      font-size: 16px; font-weight: 700; cursor: pointer; display: flex;
+      align-items: center; justify-content: center; gap: 8px;
     }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.35); }
-    .btn-gps { padding: 22px 16px; font-size: 19px; margin-bottom: 14px; }
-    .btn-warning { background: rgba(234, 179, 8, 0.2); color: var(--warning); border: 1px solid var(--warning); margin-bottom: 16px; }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
+    .btn-big { padding: 20px 16px; font-size: 18px; margin-bottom: 14px; }
+    .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+    .btn-warning { background: rgba(234, 179, 8, 0.2); color: var(--warning); border: 1px solid var(--warning); margin-bottom: 14px; }
     .btn-secondary { background: var(--card-light); color: var(--text); font-size: 15px; padding: 12px; }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); font-size: 14px; padding: 10px; }
-
-    /* Карточки */
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); font-size: 14px; padding: 11px; }
+    .btn-small { padding: 8px 12px; font-size: 13px; border-radius: 10px; width: auto; }
     .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      border: 1px solid rgba(255,255,255,0.06);
+      background: var(--card); border-radius: var(--radius); padding: 16px;
+      margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.07);
     }
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px; }
     .spot-title { font-size: 18px; font-weight: 700; color: #fff; }
-    .date-sub { font-size: 13px; color: var(--muted); }
-    .status-pill {
-      font-size: 12px;
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
+    .date-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .status-pill { font-size: 11px; padding: 4px 8px; border-radius: 8px; font-weight: 600; white-space: nowrap; }
     .status-pending { background: rgba(234, 179, 8, 0.2); color: var(--warning); }
     .status-done { background: rgba(34, 197, 94, 0.2); color: var(--success); }
-
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-    .tag {
-      background: var(--card-light);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .tag { background: var(--card-light); padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; }
     .tag-fish { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
-
-    .weather-box {
-      background: rgba(15, 23, 42, 0.6);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-      font-size: 14px;
-    }
-    .weather-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .trend-block {
-      border-top: 1px solid rgba(255,255,255,0.08);
-      padding-top: 8px;
-      margin-top: 8px;
-      font-size: 13px;
-      color: #cbd5e1;
-    }
+    .weather-box { background: rgba(15, 23, 42, 0.65); border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 13px; }
+    .day-phases { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; text-align: center; }
+    .phase-item { background: rgba(30, 41, 59, 0.8); padding: 6px 4px; border-radius: 8px; font-size: 12px; }
+    .trend-block { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; margin-top: 8px; color: #cbd5e1; }
     .trend-row { margin-bottom: 4px; }
-
-    /* Формы */
-    label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .catch-item {
+      background: rgba(15, 23, 42, 0.7); border-left: 3px solid var(--accent);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px;
+    }
+    .catch-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .catch-time { font-weight: 700; color: var(--accent); font-size: 15px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     input, textarea, select {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--card-light);
-      color: var(--text);
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 16px;
-      margin-bottom: 14px;
-      font-family: inherit;
+      width: 100%; background: var(--bg); border: 1px solid var(--card-light); color: var(--text);
+      padding: 12px; border-radius: 10px; font-size: 16px; margin-bottom: 14px; font-family: inherit;
     }
     input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-    /* Звезды */
-    .stars { display: flex; gap: 8px; margin-bottom: 16px; }
+    .stars { display: flex; gap: 8px; margin-bottom: 14px; }
     .star-btn {
-      flex: 1;
-      padding: 12px 0;
-      background: var(--bg);
-      border: 1px solid var(--card-light);
-      border-radius: 10px;
-      font-size: 20px;
-      color: var(--muted);
-      cursor: pointer;
+      flex: 1; padding: 10px 0; background: var(--bg); border: 1px solid var(--card-light);
+      border-radius: 10px; font-size: 18px; color: var(--muted); cursor: pointer;
     }
     .star-btn.active { background: rgba(234, 179, 8, 0.2); border-color: var(--warning); color: var(--warning); }
-
-    /* Переключатели рыбы и водоемов */
     .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .chip {
-      padding: 10px 14px;
-      background: var(--bg);
-      border: 1px solid var(--card-light);
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--text);
+      padding: 10px 14px; background: var(--bg); border: 1px solid var(--card-light);
+      border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; color: var(--text);
     }
     .chip.selected { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
-    .spot-chip { padding: 6px 12px; font-size: 13px; }
-
-    /* Модальное окно */
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.8);
-      z-index: 200;
-      overflow-y: auto;
-      padding: 16px;
-    }
+    .spot-chip { padding: 6px 10px; font-size: 12px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; overflow-y: auto; padding: 14px; }
     .modal.open { display: block; }
-    .modal-content {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 18px;
-      max-width: 550px;
-      margin: 10px auto 40px auto;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-content { background: var(--card); border-radius: var(--radius); padding: 18px; max-width: 550px; margin: 10px auto 50px auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .close-btn { background: none; border: none; color: var(--muted); font-size: 28px; cursor: pointer; padding: 0 8px; }
-
-    /* Нижняя навигация */
     nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #0b1120;
-      border-top: 1px solid var(--card-light);
-      display: flex;
-      height: 70px;
-      z-index: 100;
+      position: fixed; bottom: 0; left: 0; right: 0; background: #0b1120;
+      border-top: 1px solid var(--card-light); display: flex; height: 70px; z-index: 100;
       padding-bottom: env(safe-area-inset-bottom);
     }
     .nav-item {
-      flex: 1;
-      background: none;
-      border: none;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      flex: 1; background: none; border: none; color: var(--muted); display: flex;
+      flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .nav-item.active { color: var(--accent); }
     .nav-icon { font-size: 22px; }
-
-    /* Аналитика */
     .stat-card { background: rgba(15,23,42,0.5); padding: 12px; border-radius: 10px; margin-bottom: 10px; }
     .stat-title { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-    .stat-val { font-size: 17px; font-weight: 700; }
+    .stat-val { font-size: 16px; font-weight: 700; }
     .good { color: var(--success); }
     .bad { color: var(--danger); }
-
     .toast {
-      position: fixed;
-      top: 70px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0284c7;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 20px;
-      font-size: 14px;
-      font-weight: 600;
-      z-index: 300;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-      display: none;
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: #0284c7; color: #fff; padding: 10px 18px; border-radius: 20px;
+      font-size: 14px; font-weight: 600; z-index: 300; display: none; text-align: center; max-width: 90%;
     }
   </style>
 </head>
@@ -258,20 +131,20 @@
 
 <div id="toast" class="toast">Сообщение</div>
 
-<!-- ЭКРАН 1: ДНЕВНИК -->
-<div id="screen-log" class="container screen active">
-  <button class="btn btn-primary btn-gps" onclick="capturePoint()">
-    📍 ЗАФИКСИРОВАТЬ ТОЧКУ
-  </button>
-
-  <button id="syncBtn" class="btn btn-warning" style="display:none;" onclick="syncAllWeather()">
-    🔄 Догрузить погоду (<span id="pendingCount">0</span>)
-  </button>
-
-  <div id="logsList"></div>
+<div id="screen-trips" class="container screen active">
+  <button class="btn btn-primary btn-big" onclick="startNewTrip()">🎣 НАЧАТЬ НОВУЮ РЫБАЛКУ</button>
+  <button id="syncBtn" class="btn btn-warning" style="display:none;" onclick="syncAllWeather()">🔄 Догрузить погоду</button>
+  <div id="tripsList"></div>
 </div>
 
-<!-- ЭКРАН 2: АНАЛИТИКА -->
+<div id="screen-trip-detail" class="container screen">
+  <button class="btn btn-secondary btn-small" style="margin-bottom: 12px;" onclick="backToTrips()">← Назад ко всем выездам</button>
+  <div id="tripHeaderCard" class="card"></div>
+  <button class="btn btn-success btn-big" onclick="addCatchPoint()">📍 + ДОБАВИТЬ ТОЧКУ / УЛОВ</button>
+  <h3 style="margin: 16px 0 10px 0; font-size: 17px;">Точки и поимки за этот день:</h3>
+  <div id="catchesList"></div>
+</div>
+
 <div id="screen-analytics" class="container screen">
   <div class="card">
     <h3 style="margin-top:0;">Фильтры анализа</h3>
@@ -294,122 +167,117 @@
       </div>
     </div>
   </div>
-
   <div id="analyticsOutput"></div>
-
-  <button class="btn btn-primary" style="margin-top: 12px;" onclick="copyForAI()">
-    📋 Скопировать отчет для разбора с ИИ
-  </button>
+  <button class="btn btn-primary" style="margin-top: 12px;" onclick="copyForAI()">📋 Скопировать все выезды для разбора с ИИ</button>
 </div>
 
-<!-- ЭКРАН 3: НАСТРОЙКИ И БАЗА -->
 <div id="screen-settings" class="container screen">
   <div class="card">
     <h3 style="margin-top:0;">Ключ WeatherAPI.com</h3>
-    <p style="font-size:13px; color:var(--muted); margin-top:0;">Нужен для загрузки погоды и 3-дневной истории при появлении интернета.</p>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">Нужен для загрузки погоды за день и 3-дневной истории при появлении интернета.</p>
     <input type="text" id="apiKeyInput" placeholder="Вставьте API Key сюда...">
     <button class="btn btn-primary" onclick="saveApiKey()">Сохранить ключ</button>
   </div>
-
   <div class="card">
-    <h3 style="margin-top:0;">Сохранность базы данных</h3>
-    <p style="font-size:13px; color:var(--muted); margin-top:0;">Рекомендуется периодически сохранять копию в «Файлы» на iPhone.</p>
+    <h3 style="margin-top:0;">Резервная копия базы</h3>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">Сохраняйте копию в «Файлы» на iPhone, чтобы не потерять записи.</p>
     <button class="btn btn-secondary" style="margin-bottom:10px;" onclick="exportData()">⬇️ Сохранить базу в файл (JSON)</button>
     <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
     <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">⬆️ Восстановить из файла</button>
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ ЗАПИСИ -->
-<div id="editModal" class="modal">
+<div id="tripModal" class="modal">
   <div class="modal-content">
     <div class="modal-head">
-      <h3 style="margin:0;">Данные рыбалки</h3>
-      <button class="close-btn" onclick="closeModal()">&times;</button>
+      <h3 style="margin:0;">Параметры выезда</h3>
+      <button class="close-btn" onclick="closeTripModal()">&times;</button>
     </div>
-
-    <div id="modalCoordsInfo" style="font-size:13px; color:var(--accent); margin-bottom:12px;"></div>
-
-    <label>Водоем / Место</label>
-    <input type="text" id="editSpot" placeholder="Например: Ладога, Кобона">
+    <div id="tripGpsStatus" style="font-size:13px; color:var(--accent); margin-bottom:10px;"></div>
+    <button type="button" class="btn btn-secondary btn-small" style="margin-bottom:14px;" onclick="retryTripGps()">📡 Обновить GPS координаты дня</button>
+    <label>Водоем / Район ловли</label>
+    <input type="text" id="tripSpotInput" placeholder="Например: Ладога, Кобона">
     <div id="savedSpotsChips" class="chip-group"></div>
-
-    <label>Оценка рыбалки (Клев)</label>
-    <div class="stars" id="starContainer">
-      <button type="button" class="star-btn" onclick="setRating(1)">1★</button>
-      <button type="button" class="star-btn" onclick="setRating(2)">2★</button>
-      <button type="button" class="star-btn" onclick="setRating(3)">3★</button>
-      <button type="button" class="star-btn" onclick="setRating(4)">4★</button>
-      <button type="button" class="star-btn" onclick="setRating(5)">5★</button>
+    <label>Общая оценка рыбалки за день</label>
+    <div class="stars" id="tripStars">
+      <button type="button" class="star-btn" onclick="setTripRating(1)">1★</button>
+      <button type="button" class="star-btn" onclick="setTripRating(2)">2★</button>
+      <button type="button" class="star-btn" onclick="setTripRating(3)">3★</button>
+      <button type="button" class="star-btn" onclick="setTripRating(4)">4★</button>
+      <button type="button" class="star-btn" onclick="setTripRating(5)">5★</button>
     </div>
+    <label>Итоги и заметки по дню</label>
+    <textarea id="tripNotesInput" rows="3" placeholder="Общая картина дня, смена погоды..."></textarea>
+    <button class="btn btn-primary" style="margin-bottom:10px;" onclick="saveTripDetails()">💾 Сохранить</button>
+    <button class="btn btn-danger" onclick="deleteTrip()">🗑 Удалить весь этот день</button>
+  </div>
+</div>
 
-    <label>Пойманная рыба (можно несколько)</label>
+<div id="catchModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3 style="margin:0;">Точка / Улов</h3>
+      <button class="close-btn" onclick="closeCatchModal()">&times;</button>
+    </div>
+    <div id="catchGpsStatus" style="font-size:13px; color:var(--accent); margin-bottom:10px;"></div>
+    <button type="button" class="btn btn-secondary btn-small" style="margin-bottom:14px;" onclick="retryCatchGps()">📡 Поймать GPS этой точки заново</button>
+    <label>Название точки / ориентир</label>
+    <input type="text" id="catchPlaceInput" placeholder="Например: Свал у бакена, коряжник">
+    <label>Пойманная рыба</label>
     <div class="chip-group" id="fishChips">
       <div class="chip" onclick="toggleFish('Щука')">Щука</div>
       <div class="chip" onclick="toggleFish('Судак')">Судак</div>
       <div class="chip" onclick="toggleFish('Окунь')">Окунь</div>
       <div class="chip" onclick="toggleFish('Жерех')">Жерех</div>
     </div>
-
     <div class="row-2">
       <div>
         <label>Темп. воды (°C)</label>
-        <input type="number" step="0.1" id="editWaterTemp" placeholder="14.5">
+        <input type="number" step="0.1" id="catchWaterTemp" placeholder="14.5">
       </div>
       <div>
         <label>Глубина (м)</label>
-        <input type="number" step="0.5" id="editDepth" placeholder="6.5">
+        <input type="number" step="0.5" id="catchDepth" placeholder="6.5">
       </div>
     </div>
-
-    <label>Приманки, эхолот и заметки</label>
-    <textarea id="editNotes" rows="3" placeholder="Рабочий цвет, вес груза, активность рыбы..."></textarea>
-
-    <button class="btn btn-primary" style="margin-bottom:10px;" onclick="saveRecord()">💾 Сохранить запись</button>
-    <button class="btn btn-danger" onclick="deleteRecord()">🗑 Удалить запись</button>
+    <label>Приманка, проводка, эхолот</label>
+    <textarea id="catchNotesInput" rows="3" placeholder="Цвет, вес груза, реакция в Panoptix..."></textarea>
+    <button class="btn btn-primary" style="margin-bottom:10px;" onclick="saveCatchDetails()">💾 Сохранить точку</button>
+    <button class="btn btn-danger" onclick="deleteCatch()">🗑 Удалить точку</button>
   </div>
 </div>
 
-<!-- НАВИГАЦИЯ -->
 <nav>
-  <button class="nav-item active" onclick="switchTab('log', this)">
-    <span class="nav-icon">📒</span>
-    <span>Дневник</span>
+  <button class="nav-item active" onclick="switchTab('trips', this)">
+    <span class="nav-icon">📒</span><span>Рыбалки</span>
   </button>
   <button class="nav-item" onclick="switchTab('analytics', this)">
-    <span class="nav-icon">📊</span>
-    <span>Аналитика</span>
+    <span class="nav-icon">📊</span><span>Аналитика</span>
   </button>
   <button class="nav-item" onclick="switchTab('settings', this)">
-    <span class="nav-icon">⚙️</span>
-    <span>База / Ключ</span>
+    <span class="nav-icon">⚙️</span><span>База / Ключ</span>
   </button>
 </nav>
 
 <script>
-  // ==========================================
-  // ВСТАВЬТЕ ВАШ КЛЮЧ ОТ WEATHERAPI.COM НИЖЕ:
-  const DEFAULT_API_KEY = "d775614b8e80432b93b72514263112";
-  // ==========================================
+  const DEFAULT_API_KEY = "ВСТАВЬТЕ_СЮДА_ВАШ_КЛЮЧ";
+  let trips = JSON.parse(localStorage.getItem('fishing_trips_v3') || '[]');
+  let activeTripId = null;
+  let activeCatchId = null;
+  let tempTripRating = 3;
+  let tempFishes = [];
 
-  let logs = JSON.parse(localStorage.getItem('fishing_logs_v2') || '[]');
-  let currentEditId = null;
-  let currentRating = 3;
-  let currentFishes = [];
-
-  // Регистрация Service Worker для работы без интернета
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  // Отслеживание сети
   function updateOnlineStatus() {
     const badge = document.getElementById('netBadge');
     if (navigator.onLine) {
       badge.textContent = 'Онлайн';
       badge.classList.remove('offline');
     } else {
-      badge.textContent = 'Офлайн (GPS работает)';
+      badge.textContent = 'Офлайн (Автономно)';
       badge.classList.add('offline');
     }
   }
@@ -433,76 +301,144 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 3000);
+    setTimeout(() => { t.style.display = 'none'; }, 3500);
   }
 
   function switchTab(tab, el) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById('screen-' + tab).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    el.classList.add('active');
-
-    if (tab === 'analytics') {
-      populateSpotFilter();
-      renderAnalytics();
-    }
+    if (el) el.classList.add('active');
+    if (tab === 'trips') renderTrips();
+    if (tab === 'analytics') { populateSpotFilter(); renderAnalytics(); }
     if (tab === 'settings') {
       const k = getApiKey();
       if (k !== "ВСТАВЬТЕ_СЮДА_ВАШ_КЛЮЧ") document.getElementById('apiKeyInput').value = k;
     }
   }
 
-  // 1. ФИКСАЦИЯ ТОЧКИ ПО GPS (РАБОТАЕТ БЕЗ ИНТЕРНЕТА)
-  function capturePoint() {
-    if (!navigator.geolocation) {
-      alert('Геолокация не поддерживается вашим браузером');
-      return;
-    }
-    showToast('Определяю координаты по спутникам...');
+  function getSafePosition(onSuccess, onFallback) {
+    if (!navigator.geolocation) { onFallback(); return; }
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const now = new Date();
-        const yyyy = now.getFullYear();
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const dd = String(now.getDate()).padStart(2, '0');
-        const hh = String(now.getHours()).padStart(2, '0');
-        const min = String(now.getMinutes()).padStart(2, '0');
-
-        const newLog = {
-          id: Date.now().toString(),
-          date: `${yyyy}-${mm}-${dd}`,
-          time: `${hh}:${min}`,
-          hour: now.getHours(),
-          lat: Number(pos.coords.latitude.toFixed(5)),
-          lon: Number(pos.coords.longitude.toFixed(5)),
-          spotName: '',
-          rating: 3,
-          fishes: [],
-          waterTemp: '',
-          depth: '',
-          notes: '',
-          weatherLoaded: false,
-          weather: null
-        };
-
-        logs.unshift(newLog);
-        saveLogs();
-        renderLogs();
-        openEditModal(newLog.id);
-
-        // Если есть интернет — пробуем сразу загрузить погоду в фоне
-        if (navigator.onLine && getApiKey() !== "ВСТАВЬТЕ_СЮДА_ВАШ_КЛЮЧ") {
-          fetchWeatherForRecord(newLog.id).then(() => renderLogs());
-        }
-      },
-      (err) => {
-        alert('Не удалось получить GPS. Проверьте, разрешена ли геолокация для Safari в настройках iPhone.');
-      },
-      { enableHighAccuracy: true, timeout: 15000 }
+      (pos) => onSuccess(Number(pos.coords.latitude.toFixed(5)), Number(pos.coords.longitude.toFixed(5))),
+      () => onFallback(),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
     );
   }
 
-  // Перевод направлений ветра и фаз луны на русский
+  function getNowStrings() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    return { date: `${yyyy}-${mm}-${dd}`, time: `${hh}:${min}`, hour: now.getHours() };
+  }
+
+  function startNewTrip() {
+    const t = getNowStrings();
+    const newTrip = {
+      id: Date.now().toString(), date: t.date, startTime: t.time,
+      lat: null, lon: null, spotName: '', rating: 3, notes: '',
+      weatherLoaded: false, weatherSummary: null, hourlyWeather: null, catches: []
+    };
+    trips.unshift(newTrip);
+    saveTrips();
+    openTripDetail(newTrip.id);
+    openTripModal();
+    showToast('День рыбалки создан! Ищу спутники...');
+
+    getSafePosition(
+      (lat, lon) => {
+        newTrip.lat = lat; newTrip.lon = lon;
+        saveTrips(); updateTripModalGpsText(newTrip); renderTripDetail();
+        showToast(`Спутники пойманы: ${lat}, ${lon}`);
+      },
+      () => {
+        updateTripModalGpsText(newTrip);
+        showToast('Создано без GPS. Нажмите «Обновить GPS» на открытом небе.');
+      }
+    );
+  }
+
+  function retryTripGps() {
+    const trip = trips.find(t => t.id === activeTripId);
+    if (!trip) return;
+    showToast('Поиск спутников...');
+    getSafePosition(
+      (lat, lon) => {
+        trip.lat = lat; trip.lon = lon;
+        saveTrips(); updateTripModalGpsText(trip); renderTripDetail();
+        showToast('GPS координаты дня обновлены!');
+      },
+      () => showToast('Спутники пока не отвечают. Попробуйте на улице.')
+    );
+  }
+
+  function updateTripModalGpsText(trip) {
+    const el = document.getElementById('tripGpsStatus');
+    if (trip.lat && trip.lon) {
+      el.textContent = `✅ Координаты дня: ${trip.lat}, ${trip.lon}`;
+      el.style.color = 'var(--success)';
+    } else {
+      el.textContent = `⚠️ GPS пока не определен (нужно для загрузки погоды)`;
+      el.style.color = 'var(--warning)';
+    }
+  }
+
+  function addCatchPoint() {
+    const trip = trips.find(t => t.id === activeTripId);
+    if (!trip) return;
+    const t = getNowStrings();
+    const newCatch = {
+      id: Date.now().toString(), time: t.time, hour: t.hour,
+      lat: trip.lat, lon: trip.lon, exactGps: false,
+      placeName: '', fishes: [], waterTemp: '', depth: '', notes: ''
+    };
+    trip.catches.unshift(newCatch);
+    saveTrips();
+    openCatchModal(newCatch.id);
+    showToast('Точка добавлена! Уточняю GPS...');
+
+    getSafePosition(
+      (lat, lon) => {
+        newCatch.lat = lat; newCatch.lon = lon; newCatch.exactGps = true;
+        if (!trip.lat || !trip.lon) { trip.lat = lat; trip.lon = lon; }
+        saveTrips(); updateCatchModalGpsText(newCatch); renderTripDetail();
+        showToast(`Точные координаты точки: ${lat}, ${lon}`);
+      },
+      () => updateCatchModalGpsText(newCatch)
+    );
+  }
+
+  function retryCatchGps() {
+    const trip = trips.find(t => t.id === activeTripId);
+    const c = trip?.catches.find(x => x.id === activeCatchId);
+    if (!c) return;
+    showToast('Поиск спутников для точки...');
+    getSafePosition(
+      (lat, lon) => {
+        c.lat = lat; c.lon = lon; c.exactGps = true;
+        if (!trip.lat) { trip.lat = lat; trip.lon = lon; }
+        saveTrips(); updateCatchModalGpsText(c); renderTripDetail();
+        showToast('Координаты точки обновлены!');
+      },
+      () => showToast('Спутники пока не пойманы.')
+    );
+  }
+
+  function updateCatchModalGpsText(c) {
+    const el = document.getElementById('catchGpsStatus');
+    if (c.lat && c.lon) {
+      el.textContent = `${c.exactGps ? '✅ Точный GPS точки' : '📍 Координаты района'}: ${c.lat}, ${c.lon}`;
+      el.style.color = 'var(--success)';
+    } else {
+      el.textContent = `⚠️ GPS точки пока не определен`;
+      el.style.color = 'var(--warning)';
+    }
+  }
+
   const windMap = {
     'N': 'С', 'NNE': 'С-С-В', 'NE': 'С-В', 'ENE': 'В-С-В',
     'E': 'В', 'ESE': 'В-Ю-В', 'SE': 'Ю-В', 'SSE': 'Ю-Ю-В',
@@ -510,14 +446,10 @@
     'W': 'З', 'WNW': 'З-С-З', 'NW': 'С-З', 'NNW': 'С-С-З'
   };
   const moonMap = {
-    'New Moon': 'Новолуние',
-    'Waxing Crescent': 'Растущий серп',
-    'First Quarter': 'Первая четверть',
-    'Waxing Gibbous': 'Растущая луна',
-    'Full Moon': 'Полнолуние',
-    'Waning Gibbous': 'Убывающая луна',
-    'Last Quarter': 'Последняя четверть',
-    'Waning Crescent': 'Убывающий серп'
+    'New Moon': 'Новолуние', 'Waxing Crescent': 'Растущий серп',
+    'First Quarter': 'Первая четверть', 'Waxing Gibbous': 'Растущая луна',
+    'Full Moon': 'Полнолуние', 'Waning Gibbous': 'Убывающая луна',
+    'Last Quarter': 'Последняя четверть', 'Waning Crescent': 'Убывающий серп'
   };
 
   function getDateMinusDays(dateStr, days) {
@@ -526,55 +458,57 @@
     return d.toISOString().split('T')[0];
   }
 
-  // 2. ЗАГРУЗКА ПОГОДЫ + ДИНАМИКА ЗА 3 ДНЯ
-  async function fetchWeatherForRecord(id) {
-    const rec = logs.find(l => l.id === id);
-    if (!rec) return false;
+  async function fetchWeatherForTrip(tripId) {
+    const trip = trips.find(t => t.id === tripId);
+    if (!trip) return false;
     const key = getApiKey();
     if (!key || key === "ВСТАВЬТЕ_СЮДА_ВАШ_КЛЮЧ") {
-      alert('Сначала укажите API ключ от WeatherAPI во вкладке "База / Ключ"!');
+      alert('Сначала вставьте ваш API ключ от WeatherAPI во вкладке «База / Ключ»!');
+      return false;
+    }
+    if (!trip.lat || !trip.lon) {
+      alert(`У рыбалки за ${trip.date} не определены GPS-координаты. Откройте её, нажмите «Изменить» и обновите GPS.`);
       return false;
     }
 
-    // Даты: 3 дня назад, 2 дня назад, 1 день назад, день рыбалки
     const dates = [
-      getDateMinusDays(rec.date, 3),
-      getDateMinusDays(rec.date, 2),
-      getDateMinusDays(rec.date, 1),
-      rec.date
+      getDateMinusDays(trip.date, 3),
+      getDateMinusDays(trip.date, 2),
+      getDateMinusDays(trip.date, 1),
+      trip.date
     ];
 
     try {
       const responses = await Promise.all(
         dates.map(dt =>
-          fetch(`https://weatherapi.com{key}&q=${rec.lat},${rec.lon}&dt=${dt}`)
+          fetch(`https://weatherapi.com{key}&q=${trip.lat},${trip.lon}&dt=${dt}&lang=ru`)
             .then(r => r.json())
         )
       );
 
-      // Проверяем ошибки API
       for (let r of responses) {
         if (r.error) throw new Error(r.error.message);
       }
 
-      const h = rec.hour;
-      const daySamples = responses.map(r => {
-        const fDay = r.forecast.forecastday[0];
-        const hourObj = fDay.hour[h] || fDay.hour[12];
+      const middaySamples = responses.map(r => {
+        const h12 = r.forecast.forecastday[0].hour[12];
         return {
-          temp: Math.round(hourObj.temp_c),
-          pressMm: Math.round(hourObj.pressure_mb * 0.750062),
-          windMs: +(hourObj.wind_kph / 3.6).toFixed(1),
-          windDir: windMap[hourObj.wind_dir] || hourObj.wind_dir,
-          moon: moonMap[fDay.astro.moon_phase] || fDay.astro.moon_phase,
-          locationName: r.location.name
+          temp: Math.round(h12.temp_c),
+          pressMm: Math.round(h12.pressure_mb * 0.750062),
+          windMs: +(h12.wind_kph / 3.6).toFixed(1),
+          windDir: windMap[h12.wind_dir] || h12.wind_dir
         };
       });
 
-      const d3 = daySamples[0]; // 3 дня назад
-      const d2 = daySamples[1]; // 2 дня назад
-      const d1 = daySamples[2]; // Вчера
-      const d0 = daySamples[3]; // День рыбалки
+      const [d3, d2, d1, d0] = middaySamples;
+      const todayForecast = responses[3].forecast.forecastday[0];
+      const hoursData = todayForecast.hour.map(hObj => ({
+        temp: Math.round(hObj.temp_c),
+        pressMm: Math.round(hObj.pressure_mb * 0.750062),
+        windMs: +(hObj.wind_kph / 3.6).toFixed(1),
+        windDir: windMap[hObj.wind_dir] || hObj.wind_dir,
+        cond: hObj.condition.text
+      }));
 
       const pressDiff = d0.pressMm - d3.pressMm;
       let pressTrendText = `Стабильное (${pressDiff >= 0 ? '+' : ''}${pressDiff} мм за 3 дн.)`;
@@ -588,57 +522,45 @@
 
       const windChain = `${d3.windDir}(${d3.windMs}) ➔ ${d2.windDir}(${d2.windMs}) ➔ ${d1.windDir}(${d1.windMs}) ➔ ${d0.windDir}(${d0.windMs} м/с)`;
 
-      rec.weather = {
-        temp: d0.temp,
-        pressMm: d0.pressMm,
-        windMs: d0.windMs,
-        windDir: d0.windDir,
-        moon: d0.moon,
-        pressDiff: pressDiff,
-        pressTrendText: pressTrendText,
-        tempDiff: tempDiff,
-        tempTrendText: tempTrendText,
-        windChain: windChain
+      trip.weatherSummary = {
+        morning: hoursData[8], day: hoursData[14], evening: hoursData[20],
+        pressMm: d0.pressMm, windDir: d0.windDir,
+        moon: moonMap[todayForecast.astro.moon_phase] || todayForecast.astro.moon_phase,
+        pressDiff, pressTrendText, tempDiff, tempTrendText, windChain
       };
-
-      if (!rec.spotName && d0.locationName) {
-        rec.spotName = d0.locationName;
-      }
-      rec.weatherLoaded = true;
-      saveLogs();
+      trip.hourlyWeather = hoursData;
+      if (!trip.spotName && responses[3].location?.name) trip.spotName = responses[3].location.name;
+      trip.weatherLoaded = true;
+      saveTrips();
       return true;
     } catch (e) {
-      console.error(e);
-      alert('Ошибка загрузки погоды: ' + e.message + '\n(Напоминание: бесплатный архив хранит данные за последние 7 дней)');
+      alert('Ошибка загрузки погоды: ' + e.message + '\n(Бесплатный архив хранит данные за последние 7 дней)');
       return false;
     }
   }
 
   async function syncAllWeather() {
     if (!navigator.onLine) {
-      alert('Нет подключения к интернету. Попробуйте позже, когда появится сеть.');
+      alert('Нет интернета. Нажмите эту кнопку вечером или дома, когда появится связь.');
       return;
     }
     const btn = document.getElementById('syncBtn');
     btn.disabled = true;
-    btn.textContent = '⏳ Загружаю архив за 3 дня...';
-
-    const pending = logs.filter(l => !l.weatherLoaded);
-    let successCount = 0;
-    for (let item of pending) {
-      const ok = await fetchWeatherForRecord(item.id);
-      if (ok) successCount++;
+    btn.textContent = '⏳ Загружаю погоду и 3-дневный тренд...';
+    const pending = trips.filter(t => !t.weatherLoaded);
+    let okCount = 0;
+    for (let t of pending) {
+      if (await fetchWeatherForTrip(t.id)) okCount++;
     }
-
     btn.disabled = false;
-    renderLogs();
-    if (successCount > 0) showToast(`Погода загружена для ${successCount} зап.`);
+    renderTrips();
+    if (activeTripId) renderTripDetail();
+    if (okCount > 0) showToast(`Погода загружена (${okCount} дн.)!`);
   }
 
-  // 3. ОТОБРАЖЕНИЕ СПИСКА ЗАПИСЕЙ
-  function renderLogs() {
-    const list = document.getElementById('logsList');
-    const pendingCount = logs.filter(l => !l.weatherLoaded).length;
+  function renderTrips() {
+    const list = document.getElementById('tripsList');
+    const pendingCount = trips.filter(t => !t.weatherLoaded).length;
     const syncBtn = document.getElementById('syncBtn');
 
     if (pendingCount > 0) {
@@ -648,32 +570,30 @@
       syncBtn.style.display = 'none';
     }
 
-    if (logs.length === 0) {
+    if (trips.length === 0) {
       list.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); padding:30px 16px;">
-        Нажмите большую синюю кнопку выше, когда будете на точке. GPS запишет координаты даже без связи.
+        Нажмите <b>«НАЧАТЬ НОВУЮ РЫБАЛКУ»</b> в начале выезда, а внутри дня добавляйте точки и пойманную рыбу.
       </div>`;
       return;
     }
 
-    list.innerHTML = logs.map(l => {
-      const stars = '★'.repeat(l.rating) + '☆'.repeat(5 - l.rating);
-      const fishHtml = l.fishes.map(f => `<span class="tag tag-fish">${f}</span>`).join('');
-      const waterHtml = l.waterTemp !== '' ? `<span class="tag">🌡 Вода: ${l.waterTemp}°C</span>` : '';
-      const depthHtml = l.depth !== '' ? `<span class="tag">⚓ Глубина: ${l.depth} м</span>` : '';
+    list.innerHTML = trips.map(t => {
+      const stars = '★'.repeat(t.rating) + '☆'.repeat(5 - t.rating);
+      const allFishes = [...new Set(t.catches.flatMap(c => c.fishes))];
+      const fishTags = allFishes.map(f => `<span class="tag tag-fish">${f}</span>`).join('');
 
-      let weatherHtml = '';
-      if (l.weatherLoaded && l.weather) {
-        const w = l.weather;
-        weatherHtml = `
+      let weatherBlock = '';
+      if (t.weatherLoaded && t.weatherSummary) {
+        const w = t.weatherSummary;
+        weatherBlock = `
           <div class="weather-box">
-            <div class="weather-grid">
-              <div>🌡 Воздух: <b>${w.temp}°C</b></div>
-              <div>🧭 Давл: <b>${w.pressMm} мм</b></div>
-              <div>💨 Ветер: <b>${w.windDir} ${w.windMs} м/с</b></div>
-              <div>🌙 Луна: <b>${w.moon}</b></div>
+            <div class="day-phases">
+              <div class="phase-item"><b>Утро 08:00</b><br>${w.morning.temp}°C, ${w.morning.windDir}${w.morning.windMs}м/с<br><span style="color:var(--muted)">${w.morning.cond}</span></div>
+              <div class="phase-item"><b>День 14:00</b><br>${w.day.temp}°C, ${w.day.windDir}${w.day.windMs}м/с<br><span style="color:var(--muted)">${w.day.cond}</span></div>
+              <div class="phase-item"><b>Вечер 20:00</b><br>${w.evening.temp}°C, ${w.evening.windDir}${w.evening.windMs}м/с<br><span style="color:var(--muted)">${w.evening.cond}</span></div>
             </div>
             <div class="trend-block">
-              <div class="trend-row">📉 <b>Давление (3 дн):</b> ${w.pressTrendText}</div>
+              <div class="trend-row">🧭 <b>Давление:</b> ${w.pressMm} мм (${w.pressTrendText}) • 🌙 ${w.moon}</div>
               <div class="trend-row">🌡 <b>Воздух (3 дн):</b> ${w.tempTrendText}</div>
               <div class="trend-row">🌬 <b>Ветер (3д ➔ выезд):</b> ${w.windChain}</div>
             </div>
@@ -681,110 +601,181 @@
       }
 
       return `
-        <div class="card" onclick="openEditModal('${l.id}')">
+        <div class="card" onclick="openTripDetail('${t.id}')">
           <div class="card-header">
             <div>
-              <div class="spot-title">${l.spotName || 'Точка без названия'}</div>
-              <div class="date-sub">${l.date} в ${l.time} • <span style="color:var(--warning)">${stars}</span></div>
+              <div class="spot-title">${t.spotName || 'Рыбалка без названия'}</div>
+              <div class="date-sub">${t.date} • Точек: <b>${t.catches.length}</b> • <span style="color:var(--warning)">${stars}</span></div>
             </div>
-            <span class="status-pill ${l.weatherLoaded ? 'status-done' : 'status-pending'}">
-              ${l.weatherLoaded ? '✅ Погода есть' : '⏳ Ждет сеть'}
+            <span class="status-pill ${t.weatherLoaded ? 'status-done' : 'status-pending'}">
+              ${t.weatherLoaded ? '✅ Погода есть' : '⏳ Ждет сеть'}
             </span>
           </div>
-          <div class="tags">${fishHtml}${waterHtml}${depthHtml}</div>
-          ${l.notes ? `<div style="font-size:14px; color:#e2e8f0; margin-top:6px;">📝 ${l.notes}</div>` : ''}
-          ${weatherHtml}
-        </div>
-      `;
+          <div class="tags">${fishTags}</div>${weatherBlock}
+        </div>`;
     }).join('');
   }
 
-  // 4. МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ
-  function openEditModal(id) {
-    currentEditId = id;
-    const rec = logs.find(l => l.id === id);
-    if (!rec) return;
+  function openTripDetail(tripId) {
+    activeTripId = tripId;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-trip-detail').classList.add('active');
+    renderTripDetail();
+  }
 
-    document.getElementById('modalCoordsInfo').textContent = `GPS: ${rec.lat}, ${rec.lon} | Дата: ${rec.date} (${rec.time})`;
-    document.getElementById('editSpot').value = rec.spotName;
-    document.getElementById('editWaterTemp').value = rec.waterTemp;
-    document.getElementById('editDepth').value = rec.depth;
-    document.getElementById('editNotes').value = rec.notes;
+  function backToTrips() {
+    activeTripId = null;
+    switchTab('trips', document.querySelectorAll('.nav-item')[0]);
+  }
 
-    setRating(rec.rating);
-    currentFishes = [...rec.fishes];
-    updateFishChips();
+  function renderTripDetail() {
+    const trip = trips.find(t => t.id === activeTripId);
+    if (!trip) return;
+    const stars = '★'.repeat(trip.rating) + '☆'.repeat(5 - trip.rating);
+    let weatherHtml = '';
+    if (trip.weatherLoaded && trip.weatherSummary) {
+      const w = trip.weatherSummary;
+      weatherHtml = `
+        <div class="weather-box">
+          <div class="day-phases">
+            <div class="phase-item"><b>Утро 08:00</b><br>${w.morning.temp}°C, ${w.morning.pressMm}мм<br>${w.morning.windDir}${w.morning.windMs}м/с<br><span style="color:var(--muted)">${w.morning.cond}</span></div>
+            <div class="phase-item"><b>День 14:00</b><br>${w.day.temp}°C, ${w.day.pressMm}мм<br>${w.day.windDir}${w.day.windMs}м/с<br><span style="color:var(--muted)">${w.day.cond}</span></div>
+            <div class="phase-item"><b>Вечер 20:00</b><br>${w.evening.temp}°C, ${w.evening.pressMm}мм<br>${w.evening.windDir}${w.evening.windMs}м/с<br><span style="color:var(--muted)">${w.evening.cond}</span></div>
+          </div>
+          <div class="trend-block">
+            <div class="trend-row">📉 <b>Давление (3 дн):</b> ${w.pressTrendText} • 🌙 ${w.moon}</div>
+            <div class="trend-row">🌡 <b>Воздух (3 дн):</b> ${w.tempTrendText}</div>
+            <div class="trend-row">🌬 <b>Ветер (3д ➔ выезд):</b> ${w.windChain}</div>
+          </div>
+        </div>`;
+    }
 
-    // Подсказки ранее введенных водоемов
-    const uniqueSpots = [...new Set(logs.map(l => l.spotName).filter(Boolean))];
+    document.getElementById('tripHeaderCard').innerHTML = `
+      <div class="card-header">
+        <div>
+          <div class="spot-title">${trip.spotName || 'Рыбалка без названия'}</div>
+          <div class="date-sub">${trip.date} (старт ${trip.startTime}) • <span style="color:var(--warning)">${stars}</span></div>
+        </div>
+        <button class="btn btn-secondary btn-small" onclick="openTripModal()">✏️ Изменить</button>
+      </div>
+      ${trip.notes ? `<div style="font-size:14px; color:#e2e8f0; margin-top:6px;">📝 ${trip.notes}</div>` : ''}
+      ${weatherHtml}`;
+
+    const cList = document.getElementById('catchesList');
+    if (trip.catches.length === 0) {
+      cList.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">
+        Пока нет точек. Нажмите зеленую кнопку выше при поимке или смене места.
+      </div>`;
+      return;
+    }
+
+    cList.innerHTML = trip.catches.map(c => {
+      const fTags = c.fishes.map(f => `<span class="tag tag-fish">${f}</span>`).join('');
+      const wTag = c.waterTemp !== '' ? `<span class="tag">🌡 Вода: ${c.waterTemp}°C</span>` : '';
+      const dTag = c.depth !== '' ? `<span class="tag">⚓ Глубина: ${c.depth} м</span>` : '';
+      let hourWeather = '';
+      if (trip.weatherLoaded && trip.hourlyWeather && trip.hourlyWeather[c.hour]) {
+        const hw = trip.hourlyWeather[c.hour];
+        hourWeather = `<div style="font-size:12px; color:var(--accent); margin-top:6px;">
+          Погода в ${c.time}: ${hw.temp}°C, ${hw.pressMm} мм, ветер ${hw.windDir} ${hw.windMs} м/с (${hw.cond})
+        </div>`;
+      }
+      return `
+        <div class="catch-item" onclick="openCatchModal('${c.id}')">
+          <div class="catch-head">
+            <span class="catch-time">⏰ ${c.time} ${c.placeName ? '— ' + c.placeName : ''}</span>
+            <span style="font-size:12px; color:var(--muted);">${c.lat ? `${c.lat}, ${c.lon}` : 'Без GPS'}</span>
+          </div>
+          <div class="tags">${fTags}${wTag}${dTag}</div>
+          ${c.notes ? `<div style="font-size:14px; color:#e2e8f0;">${c.notes}</div>` : ''}
+          ${hourWeather}
+        </div>`;
+    }).join('');
+  }
+
+  function openTripModal() {
+    const trip = trips.find(t => t.id === activeTripId);
+    if (!trip) return;
+    updateTripModalGpsText(trip);
+    document.getElementById('tripSpotInput').value = trip.spotName;
+    document.getElementById('tripNotesInput').value = trip.notes;
+    setTripRating(trip.rating);
+    const uniqueSpots = [...new Set(trips.map(t => t.spotName).filter(Boolean))];
     document.getElementById('savedSpotsChips').innerHTML = uniqueSpots.slice(0, 6).map(s =>
-      `<div class="chip spot-chip" onclick="document.getElementById('editSpot').value='${s}'">${s}</div>`
+      `<div class="chip spot-chip" onclick="document.getElementById('tripSpotInput').value='${s}'">${s}</div>`
     ).join('');
-
-    document.getElementById('editModal').classList.add('open');
+    document.getElementById('tripModal').classList.add('open');
   }
-
-  function closeModal() {
-    document.getElementById('editModal').classList.remove('open');
+  function closeTripModal() { document.getElementById('tripModal').classList.remove('open'); }
+  function setTripRating(r) {
+    tempTripRating = r;
+    document.querySelectorAll('#tripStars .star-btn').forEach((b, i) => b.classList.toggle('active', i < r));
   }
-
-  function setRating(r) {
-    currentRating = r;
-    document.querySelectorAll('.star-btn').forEach((b, idx) => {
-      b.classList.toggle('active', idx < r);
-    });
+  function saveTripDetails() {
+    const trip = trips.find(t => t.id === activeTripId);
+    if (!trip) return;
+    trip.spotName = document.getElementById('tripSpotInput').value.trim();
+    trip.rating = tempTripRating;
+    trip.notes = document.getElementById('tripNotesInput').value.trim();
+    saveTrips(); renderTripDetail(); closeTripModal(); showToast('Параметры дня сохранены');
   }
-
-  function toggleFish(name) {
-    if (currentFishes.includes(name)) {
-      currentFishes = currentFishes.filter(f => f !== name);
-    } else {
-      currentFishes.push(name);
+  function deleteTrip() {
+    if (confirm('Удалить весь этот день рыбалки со всеми точками?')) {
+      trips = trips.filter(t => t.id !== activeTripId);
+      saveTrips(); closeTripModal(); backToTrips();
     }
+  }
+
+  function openCatchModal(catchId) {
+    activeCatchId = catchId;
+    const trip = trips.find(t => t.id === activeTripId);
+    const c = trip?.catches.find(x => x.id === catchId);
+    if (!c) return;
+    updateCatchModalGpsText(c);
+    document.getElementById('catchPlaceInput').value = c.placeName;
+    document.getElementById('catchWaterTemp').value = c.waterTemp;
+    document.getElementById('catchDepth').value = c.depth;
+    document.getElementById('catchNotesInput').value = c.notes;
+    tempFishes = [...c.fishes];
+    updateFishChips();
+    document.getElementById('catchModal').classList.add('open');
+  }
+  function closeCatchModal() { document.getElementById('catchModal').classList.remove('open'); }
+  function toggleFish(name) {
+    if (tempFishes.includes(name)) tempFishes = tempFishes.filter(f => f !== name);
+    else tempFishes.push(name);
     updateFishChips();
   }
-
   function updateFishChips() {
-    document.querySelectorAll('#fishChips .chip').forEach(c => {
-      c.classList.toggle('selected', currentFishes.includes(c.textContent));
+    document.querySelectorAll('#fishChips .chip').forEach(ch => {
+      ch.classList.toggle('selected', tempFishes.includes(ch.textContent));
     });
   }
-
-  function saveRecord() {
-    const rec = logs.find(l => l.id === currentEditId);
-    if (!rec) return;
-    rec.spotName = document.getElementById('editSpot').value.trim();
-    rec.rating = currentRating;
-    rec.fishes = [...currentFishes];
-    rec.waterTemp = document.getElementById('editWaterTemp').value;
-    rec.depth = document.getElementById('editDepth').value;
-    rec.notes = document.getElementById('editNotes').value.trim();
-
-    saveLogs();
-    renderLogs();
-    closeModal();
-    showToast('Запись сохранена');
+  function saveCatchDetails() {
+    const trip = trips.find(t => t.id === activeTripId);
+    const c = trip?.catches.find(x => x.id === activeCatchId);
+    if (!c) return;
+    c.placeName = document.getElementById('catchPlaceInput').value.trim();
+    c.fishes = [...tempFishes];
+    c.waterTemp = document.getElementById('catchWaterTemp').value;
+    c.depth = document.getElementById('catchDepth').value;
+    c.notes = document.getElementById('catchNotesInput').value.trim();
+    saveTrips(); renderTripDetail(); closeCatchModal(); showToast('Точка сохранена');
   }
-
-  function deleteRecord() {
-    if (confirm('Точно удалить эту запись?')) {
-      logs = logs.filter(l => l.id !== currentEditId);
-      saveLogs();
-      renderLogs();
-      closeModal();
+  function deleteCatch() {
+    if (confirm('Удалить эту точку?')) {
+      const trip = trips.find(t => t.id === activeTripId);
+      if (trip) { trip.catches = trip.catches.filter(x => x.id !== activeCatchId); saveTrips(); renderTripDetail(); }
+      closeCatchModal();
     }
   }
 
-  function saveLogs() {
-    localStorage.setItem('fishing_logs_v2', JSON.stringify(logs));
-  }
+  function saveTrips() { localStorage.setItem('fishing_trips_v3', JSON.stringify(trips)); }
 
-  // 5. АНАЛИТИКА
   function populateSpotFilter() {
     const sel = document.getElementById('filterSpot');
-    const spots = [...new Set(logs.map(l => l.spotName).filter(Boolean))];
-    sel.innerHTML = '<option value="ALL">Все водоемы</option>' +
-      spots.map(s => `<option value="${s}">${s}</option>`).join('');
+    const spots = [...new Set(trips.map(t => t.spotName).filter(Boolean))];
+    sel.innerHTML = '<option value="ALL">Все водоемы</option>' + spots.map(s => `<option value="${s}">${s}</option>`).join('');
   }
 
   function renderAnalytics() {
@@ -792,20 +783,19 @@
     const fishFilter = document.getElementById('filterFish').value;
     const spotFilter = document.getElementById('filterSpot').value;
 
-    let filtered = logs.filter(l => l.weatherLoaded && l.weather);
-    if (fishFilter !== 'ALL') filtered = filtered.filter(l => l.fishes.includes(fishFilter));
-    if (spotFilter !== 'ALL') filtered = filtered.filter(l => l.spotName === spotFilter);
+    let filtered = trips.filter(t => t.weatherLoaded && t.weatherSummary);
+    if (spotFilter !== 'ALL') filtered = filtered.filter(t => t.spotName === spotFilter);
+    if (fishFilter !== 'ALL') filtered = filtered.filter(t => t.catches.some(c => c.fishes.includes(fishFilter)));
 
     if (filtered.length === 0) {
       out.innerHTML = `<div class="card" style="color:var(--muted); text-align:center;">
-        Нет записей с загруженной погодой под выбранный фильтр. Нажмите «Догрузить погоду» на главном экране при наличии интернета.
+        Нет выездов с загруженной погодой под выбранный фильтр.
       </div>`;
       return;
     }
 
-    const goodLogs = filtered.filter(l => l.rating >= 4);
-    const badLogs = filtered.filter(l => l.rating <= 2);
-
+    const goodTrips = filtered.filter(t => t.rating >= 4);
+    const badTrips = filtered.filter(t => t.rating <= 2);
     const avg = (arr, fn) => arr.length ? (arr.reduce((a, b) => a + fn(b), 0) / arr.length).toFixed(1) : '—';
     const topItem = (arr) => {
       if (!arr.length) return '—';
@@ -814,66 +804,67 @@
       return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
     };
 
-    const goodWater = goodLogs.filter(l => l.waterTemp !== '');
-    const goodDepth = goodLogs.filter(l => l.depth !== '');
+    const goodCatches = goodTrips.flatMap(t => t.catches).filter(c => fishFilter === 'ALL' || c.fishes.includes(fishFilter));
+    const goodWater = goodCatches.filter(c => c.waterTemp !== '');
+    const goodDepth = goodCatches.filter(c => c.depth !== '');
 
     out.innerHTML = `
       <div class="card">
-        <h3 style="margin-top:0; color:var(--success);">✅ Что сработало в ПЛЮС (Оценка 4–5★: ${goodLogs.length} выездов)</h3>
+        <h3 style="margin-top:0; color:var(--success);">✅ В ПЛЮС (Оценка 4–5★: ${goodTrips.length} выездов)</h3>
         <div class="stat-card">
-          <div class="stat-title">Среднее давление и 3-дневный тренд</div>
-          <div class="stat-val good">${avg(goodLogs, l => l.weather.pressMm)} мм рт. ст. (сдвиг: ${avg(goodLogs, l => l.weather.pressDiff)} мм)</div>
+          <div class="stat-title">Давление и 3-дневный тренд</div>
+          <div class="stat-val good">${avg(goodTrips, t => t.weatherSummary.pressMm)} мм (сдвиг: ${avg(goodTrips, t => t.weatherSummary.pressDiff)} мм)</div>
         </div>
         <div class="stat-card">
           <div class="stat-title">Лучший ветер и фаза Луны</div>
-          <div class="stat-val">${topItem(goodLogs.map(l => l.weather.windDir))} • ${topItem(goodLogs.map(l => l.weather.moon))}</div>
+          <div class="stat-val">${topItem(goodTrips.map(t => t.weatherSummary.windDir))} • ${topItem(goodTrips.map(t => t.weatherSummary.moon))}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-title">Рабочая вода и глубина</div>
-          <div class="stat-val">🌡 ${avg(goodWater, l => Number(l.waterTemp))}°C • ⚓ ${avg(goodDepth, l => Number(l.depth))} м</div>
+          <div class="stat-title">Рабочая температура воды и глубина</div>
+          <div class="stat-val">🌡 ${avg(goodWater, c => Number(c.waterTemp))}°C • ⚓ ${avg(goodDepth, c => Number(c.depth))} м</div>
         </div>
       </div>
-
       <div class="card">
-        <h3 style="margin-top:0; color:var(--danger);">⛔ Что сыграло в МИНУС (Оценка 1–2★: ${badLogs.length} выездов)</h3>
+        <h3 style="margin-top:0; color:var(--danger);">⛔ В МИНУС (Оценка 1–2★: ${badTrips.length} выездов)</h3>
         <div class="stat-card">
           <div class="stat-title">Давление и сдвиг за 3 дня при пролетах</div>
-          <div class="stat-val bad">${avg(badLogs, l => l.weather.pressMm)} мм рт. ст. (сдвиг: ${avg(badLogs, l => l.weather.pressDiff)} мм)</div>
+          <div class="stat-val bad">${avg(badTrips, t => t.weatherSummary.pressMm)} мм (сдвиг: ${avg(badTrips, t => t.weatherSummary.pressDiff)} мм)</div>
         </div>
         <div class="stat-card">
           <div class="stat-title">Неудачный ветер и фаза Луны</div>
-          <div class="stat-val">${topItem(badLogs.map(l => l.weather.windDir))} • ${topItem(badLogs.map(l => l.weather.moon))}</div>
+          <div class="stat-val">${topItem(badTrips.map(t => t.weatherSummary.windDir))} • ${topItem(badTrips.map(t => t.weatherSummary.moon))}</div>
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
-  // 6. КОПИРОВАНИЕ ОТЧЕТА ДЛЯ ИИ
   function copyForAI() {
-    if (logs.length === 0) return;
-    let text = "Проанализируй мои рыбалки и выяви закономерности клева:\n\n";
-    logs.forEach((l, i) => {
-      text += `${i + 1}. Дата: ${l.date} (${l.time}), Место: ${l.spotName || 'Не указано'}, Оценка: ${l.rating}/5.\n`;
-      text += `   Рыба: ${l.fishes.join(', ') || 'нет'}, Вода: ${l.waterTemp || '?'}°C, Глубина: ${l.depth || '?'}м.\n`;
-      if (l.weatherLoaded && l.weather) {
-        const w = l.weather;
-        text += `   Погода: ${w.temp}°C, Давление: ${w.pressMm} мм (${w.pressTrendText}), Воздух тренд: ${w.tempTrendText}, Ветер 3 дня: ${w.windChain}, Луна: ${w.moon}.\n`;
+    if (trips.length === 0) return;
+    let text = "Проанализируй мои рыболовные выезды (с разбивкой по дням, сменой погоды в течение дня и 3-дневными трендами):\n\n";
+    trips.forEach((t, i) => {
+      text += `=== ВЫЕЗД ${i + 1}: ${t.date} | Место: ${t.spotName || 'Без названия'} | Оценка дня: ${t.rating}/5 ===\n`;
+      if (t.weatherLoaded && t.weatherSummary) {
+        const w = t.weatherSummary;
+        text += `Погода за день: Утро ${w.morning.temp}°C (${w.morning.cond}), День ${w.day.temp}°C (${w.day.cond}), Вечер ${w.evening.temp}°C (${w.evening.cond}).\n`;
+        text += `Давление: ${w.pressMm} мм (${w.pressTrendText}) | Воздух 3 дн: ${w.tempTrendText} | Ветер 3 дн: ${w.windChain} | Луна: ${w.moon}.\n`;
       }
-      if (l.notes) text += `   Заметка: ${l.notes}\n`;
+      if (t.notes) text += `Заметка по дню: ${t.notes}\n`;
+      if (t.catches.length > 0) {
+        text += `Точки и уловы за день:\n`;
+        t.catches.forEach(c => {
+          text += `  - ${c.time} (${c.placeName || 'Точка'}): Рыба [${c.fishes.join(', ') || 'нет'}], Вода ${c.waterTemp || '?'}°C, Глубина ${c.depth || '?'}м. ${c.notes || ''}\n`;
+        });
+      }
+      text += `\n`;
     });
-
-    navigator.clipboard.writeText(text).then(() => {
-      showToast('Отчет скопирован! Вставьте его в чат с ИИ.');
-    });
+    navigator.clipboard.writeText(text).then(() => showToast('Полный отчет скопирован! Вставьте его в чат с ИИ.'));
   }
 
-  // 7. ЭКСПОРТ / ИМПОРТ БАЗЫ
   function exportData() {
-    const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(trips, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `fishing_backup_${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `fishing_diary_${new Date().toISOString().split('T')[0]}.json`;
     a.click();
   }
 
@@ -884,21 +875,13 @@
     reader.onload = (e) => {
       try {
         const imported = JSON.parse(e.target.result);
-        if (Array.isArray(imported)) {
-          logs = imported;
-          saveLogs();
-          renderLogs();
-          showToast('База успешно восстановлена!');
-        }
-      } catch (err) {
-        alert('Ошибка чтения файла резервной копии.');
-      }
+        if (Array.isArray(imported)) { trips = imported; saveTrips(); renderTrips(); showToast('База успешно восстановлена!'); }
+      } catch (err) { alert('Ошибка чтения файла.'); }
     };
     reader.readAsText(file);
   }
 
-  // Первичная отрисовка
-  renderLogs();
+  renderTrips();
 </script>
 </body>
 </html>
