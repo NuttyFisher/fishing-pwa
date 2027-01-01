@@ -79,9 +79,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 </style>
 </head>
 <body>
-<header><h1>🎣 Дневник Рыбака v11</h1><span id="nb" class="badge">Онлайн</span></header>
+<header><h1>🎣 Дневник Рыбака v11.1</h1><span id="nb" class="badge">Онлайн</span></header>
 <div id="toast" class="toast"></div>
-
 <div id="scr-trips" class="box scr act">
   <div class="promo-card">
     <img id="authorPic" src="./author.jpg" alt="Nutty Fisher" class="promo-img">
@@ -115,7 +114,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
   </div>
   <div id="anOut"></div>
   <div class="card" style="cursor:default;margin-top:12px">
-    <h3 style="margin-top:0">Выгрузка отчетов и таблиц</h3>
+    <h3 style="margin-top:0">Выгрузка отчетов, таблиц и эхолота</h3>
     <label>Период выгрузки</label>
     <select id="expPeriod">
       <option value="LAST">Только последний выезд</option>
@@ -124,7 +123,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
     </select>
     <button class="btn bp" style="margin-bottom:10px" onclick="copyReport(false)">📋 Личный полный отчет (с GPS и погодой)</button>
     <button class="btn bsec" style="margin-bottom:10px;border:1px solid var(--acc);color:var(--acc)" onclick="copyReport(true)">🕵️ Анонимный отчет (в общую копилку без точек)</button>
-    <button class="btn bsec" onclick="exportCSV()">📊 Скачать таблицу для Excel (CSV)</button>
+    <button class="btn bsec" style="margin-bottom:10px" onclick="exportCSV()">📊 Скачать таблицу для Excel (CSV)</button>
+    <button class="btn bsec" style="border:1px solid var(--ok);color:var(--ok)" onclick="exportGPX()">🛰 Экспорт точек для эхолота (GPX)</button>
   </div>
 </div>
 
@@ -228,8 +228,8 @@ function openTelegram(){
 function updNet(){const b=document.getElementById('nb');b.textContent=navigator.onLine?'Онлайн':'Офлайн';b.classList.toggle('off',!navigator.onLine)}
 window.addEventListener('online',updNet);window.addEventListener('offline',updNet);updNet();
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
-function fmtDate(d){if(!d||!d.includes('-'))return d||'';const p=d.split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:d}
-function yandexMapUrl(lat,lon){const host=['https://','yandex.ru','/maps/'].join('');return `${host}?pt=${lon},${lat}&z=15&l=map`}
+function fmtDate(d){if(!d||!d.includes('-'))return d||'';const p=d.split('-');return p.length===3?(p[2]+'.'+p[1]+'.'+p[0]):d}
+function yandexMapUrl(lat,lon){const host=['https://','yandex.ru','/maps/'].join('');return host+'?pt='+lon+','+lat+'&z=15&l=map'}
 function switchTab(t,el){
   document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));
   document.getElementById('scr-'+t).classList.add('act');
@@ -244,7 +244,7 @@ function getGps(ok,fail){
 }
 function nowStr(){
   const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,'0'),d=String(n.getDate()).padStart(2,'0'),h=String(n.getHours()).padStart(2,'0'),mi=String(n.getMinutes()).padStart(2,'0');
-  return{date:`${y}-${m}-${d}`,time:`${h}:${mi}`,hour:n.getHours()};
+  return{date:y+'-'+m+'-'+d,time:h+':'+mi,hour:n.getHours()};
 }
 function getLastWater(tr){
   if(tr&&tr.catches)for(let c of tr.catches)if(c.waterTemp!==''&&c.waterTemp!=null)return c.waterTemp;
@@ -254,18 +254,16 @@ function getLastWater(tr){
 async function detectPlaceName(lat,lon){
   try{
     const osmHost=['https://','nominatim.','openstreetmap.org','/reverse'].join('');
-    const d=await fetchTimeout(`${osmHost}?format=json&lat=${lat}&lon=${lon}&accept-language=ru&zoom=13`,6000);
+    const d=await fetchTimeout(osmHost+'?format=json&lat='+lat+'&lon='+lon+'&accept-language=ru&zoom=13',6000);
     if(d&&d.address){
-      const a=d.address;
-      const water=a.water||a.lake||a.river||a.bay||'';
-      const place=a.village||a.town||a.city||a.municipality||a.county||a.state||'';
+      const a=d.address,water=a.water||a.lake||a.river||a.bay||'',place=a.village||a.town||a.city||a.municipality||a.county||a.state||'';
       const arr=[water,place].filter(Boolean);
       if(arr.length)return arr.join(', ');
     }
   }catch(e){}
   try{
     const bdcHost=['https://','a'+'pi.','bigdatacloud.net','/data/reverse-geocode-client'].join('');
-    const data=await fetchTimeout(`${bdcHost}?latitude=${lat}&longitude=${lon}&localityLanguage=ru`,5000);
+    const data=await fetchTimeout(bdcHost+'?latitude='+lat+'&longitude='+lon+'&localityLanguage=ru',5000);
     const parts=[];
     if(data.locality)parts.push(data.locality);else if(data.city)parts.push(data.city);
     if(data.principalSubdivision&&!parts.includes(data.principalSubdivision))parts.push(data.principalSubdivision);
@@ -294,12 +292,12 @@ function retryTripGps(){
   const t=trips.find(x=>x.id===actTrip);if(!t)return;toast('Поиск спутников и места...');
   getGps((la,lo)=>{t.lat=la;t.lon=lo;t.exactGps=true;t.spotName='';saveTrips();updTGps(t);renderDetail();applyAutoPlace(t);toast('GPS и место обновлены!')},()=>toast('Спутники не отвечают'));
 }
-function updTGps(t){const e=document.getElementById('tGps');e.textContent=t.exactGps?`✅ Точный GPS: ${t.lat}, ${t.lon}`:`📍 Координаты района (${t.lat}, ${t.lon})`;e.style.color=t.exactGps?'var(--ok)':'var(--warn)'}
+function updTGps(t){const e=document.getElementById('tGps');e.textContent=t.exactGps?('✅ Точный GPS: '+t.lat+', '+t.lon):('📍 Координаты района ('+t.lat+', '+t.lon+')');e.style.color=t.exactGps?'var(--ok)':'var(--warn)'}
 function addCatchPoint(){
   const tr=trips.find(x=>x.id===actTrip);if(!tr)return;
   const t=nowStr(),wt=getLastWater(tr),nc={id:Date.now().toString(),time:t.time,hour:t.hour,lat:tr.lat,lon:tr.lon,exactGps:false,status:'Поимка',placeName:'',catchItems:[],waterTemp:wt,depth:'',notes:''};
   tr.catches.unshift(nc);saveTrips();openCatchModal(nc.id);
-  toast(wt!==''?`Точка добавлена (вода ${wt}°C)`:'Точка добавлена!');
+  toast(wt!==''?('Точка добавлена (вода '+wt+'°C)'):'Точка добавлена!');
   getGps((la,lo)=>{nc.lat=la;nc.lon=lo;nc.exactGps=true;if(!tr.exactGps){tr.lat=la;tr.lon=lo;tr.exactGps=true;applyAutoPlace(tr)}saveTrips();updCGps(nc);renderDetail()},()=>updCGps(nc));
   if(!tr.weatherLoaded&&navigator.onLine)fetchWeather(tr.id,true).then(()=>{renderDetail();renderCWeather(tr,nc)});
 }
@@ -309,7 +307,7 @@ function retryCatchGps(){
 }
 function updCGps(c){
   const e=document.getElementById('cGps'),m=document.getElementById('cMapBtn');
-  e.textContent=c.exactGps?`✅ GPS: ${c.lat}, ${c.lon}`:`📍 Район: ${c.lat}, ${c.lon}`;
+  e.textContent=c.exactGps?('✅ GPS: '+c.lat+', '+c.lon):('📍 Район: '+c.lat+', '+c.lon);
   e.style.color=c.exactGps?'var(--ok)':'var(--warn)';
   if(m&&c.lat&&c.lon)m.href=yandexMapUrl(c.lat,c.lon);
 }
@@ -317,9 +315,9 @@ function renderCWeather(tr,c){
   const b=document.getElementById('cWeather');
   if(tr&&tr.weatherLoaded&&tr.hourlyWeather&&tr.hourlyWeather[c.hour]){
     const hw=tr.hourlyWeather[c.hour],w=tr.weatherSummary;
-    b.innerHTML=`<div style="font-weight:700;color:var(--acc);margin-bottom:6px">🌤 Погода (${fmtDate(tr.date)} в ${c.time}):</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px"><div>🌡 Воздух: <b>${hw.temp}°C</b></div><div>🧭 Давление: <b>${hw.pressMm} мм</b></div><div>💨 Ветер: <b>${hw.windDir} ${hw.windMs} м/с</b></div><div>🌙 Луна: <b>${w.moon}</b></div></div><div style="font-size:12px;color:#cbd5e1;border-top:1px solid rgba(255,255,255,.1);padding-top:6px"><div>📉 <b>Давление (3 дн):</b> ${w.pressTrend}</div><div>🌬 <b>Ветер (3д ➔ выезд):</b> ${w.windChain}</div></div>`;
+    b.innerHTML='<div style="font-weight:700;color:var(--acc);margin-bottom:6px">🌤 Погода ('+fmtDate(tr.date)+' в '+c.time+'):</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px"><div>🌡 Воздух: <b>'+hw.temp+'°C</b></div><div>🧭 Давление: <b>'+hw.pressMm+' мм</b></div><div>💨 Ветер: <b>'+hw.windDir+' '+hw.windMs+' м/с</b></div><div>🌙 Луна: <b>'+w.moon+'</b></div></div><div style="font-size:12px;color:#cbd5e1;border-top:1px solid rgba(255,255,255,.1);padding-top:6px"><div>📉 <b>Давление (3 дн):</b> '+w.pressTrend+'</div><div>🌬 <b>Ветер (3д ➔ выезд):</b> '+w.windChain+'</div></div>';
   }else{
-    b.innerHTML=`<div style="color:var(--warn);display:flex;justify-content:space-between;align-items:center;gap:8px"><span>⏳ Погода не загружена</span><button type="button" class="btn bw bsm" style="margin:0" onclick="loadWFromCatch()">🔄 Загрузить</button></div>`;
+    b.innerHTML='<div style="color:var(--warn);display:flex;justify-content:space-between;align-items:center;gap:8px"><span>⏳ Погода не загружена</span><button type="button" class="btn bw bsm" style="margin:0" onclick="loadWFromCatch()">🔄 Загрузить</button></div>';
   }
 }
 async function loadWFromCatch(){
@@ -350,10 +348,9 @@ async function fetchTimeout(url,ms=10000){
 }
 async function fetchWeather(tid,silent=false){
   const tr=trips.find(x=>x.id===tid);if(!tr)return false;
-  const la=tr.lat||FB_COORDS.lat,lo=tr.lon||FB_COORDS.lon;
-  const startDt=minusDays(tr.date,3),endDt=tr.date;
+  const la=tr.lat||FB_COORDS.lat,lo=tr.lon||FB_COORDS.lon,startDt=minusDays(tr.date,3),endDt=tr.date;
   const host=['https://','a'+'pi.','open-meteo.com','/v1/forecast'].join('');
-  const url=`${host}?latitude=${la}&longitude=${lo}&hourly=temperature_2m,surface_pressure,wind_speed_10m,wind_direction_10m,weather_code&wind_speed_unit=ms&timezone=auto&start_date=${startDt}&end_date=${endDt}`;
+  const url=host+'?latitude='+la+'&longitude='+lo+'&hourly=temperature_2m,surface_pressure,wind_speed_10m,wind_direction_10m,weather_code&wind_speed_unit=ms&timezone=auto&start_date='+startDt+'&end_date='+endDt;
   try{
     if(!tr.spotName){const pName=await detectPlaceName(la,lo);if(pName)tr.spotName=pName}
     const data=await fetchTimeout(url,10000);
@@ -363,188 +360,9 @@ async function fetchWeather(tid,silent=false){
     const d3=getSample(12),d2=getSample(36),d1=getSample(60),d0=getSample(84);
     const hrs=[];for(let i=72;i<96;i++)hrs.push(getSample(i));
     const pd=d0.pressMm-d3.pressMm,td=d0.temp-d3.temp;
-    let pt=`Стабильное (${pd>=0?'+':''}${pd} мм)`;if(pd>=5)pt=`Рост (+${pd} мм)`;if(pd<=-5)pt=`Падение (${pd} мм)`;
-    let tt=`Ровно (${td>=0?'+':''}${td}°C)`;if(td>=3)tt=`Потепление (+${td}°C)`;if(td<=-3)tt=`Похолодание (${td}°C)`;
-    tr.weatherSummary={morning:hrs[8],day:hrs[14],evening:hrs[20],pressMm:d0.pressMm,windDir:d0.windDir,moon:getMoonPhaseRU(tr.date),pressDiff:pd,pressTrend:pt,tempDiff:td,tempTrend:tt,windChain:`${d3.windDir}(${d3.windMs}) ➔ ${d2.windDir}(${d2.windMs}) ➔ ${d1.windDir}(${d1.windMs}) ➔ ${d0.windDir}(${d0.windMs} м/с)`};
+    let pt='Стабильное ('+(pd>=0?'+':'')+pd+' мм)';if(pd>=5)pt='Рост (+'+pd+' мм)';if(pd<=-5)pt='Падение ('+pd+' мм)';
+    let tt='Ровно ('+(td>=0?'+':'')+td+'°C)';if(td>=3)tt='Потепление (+'+td+'°C)';if(td<=-3)tt='Похолодание ('+td+'°C)';
+    tr.weatherSummary={morning:hrs[8],day:hrs[14],evening:hrs[20],pressMm:d0.pressMm,windDir:d0.windDir,moon:getMoonPhaseRU(tr.date),pressDiff:pd,pressTrend:pt,tempDiff:td,tempTrend:tt,windChain:d3.windDir+'('+d3.windMs+') ➔ '+d2.windDir+'('+d2.windMs+') ➔ '+d1.windDir+'('+d1.windMs+') ➔ '+d0.windDir+'('+d0.windMs+' м/с)'};
     tr.hourlyWeather=hrs;tr.weatherLoaded=true;saveTrips();return true;
   }catch(e){if(!silent)alert('Ошибка: '+e.message);return false}
 }
-async function syncAllWeather(){
-  const b=document.getElementById('syncBtn'),pend=trips.filter(t=>!t.weatherLoaded);if(!pend.length)return;
-  b.disabled=true;b.textContent='⏳ Загружаю погоду и место...';
-  try{let ok=0;for(let t of pend)if(await fetchWeather(t.id,false))ok++;if(ok)toast(`Загружено (${ok} дн.)!`)}finally{b.disabled=false;renderTrips();if(actTrip)renderDetail()}
-}
-async function syncSingleTripWeather(){
-  const b=document.getElementById('detSyncBtn');b.disabled=true;b.textContent='⏳ Загружаю...';
-  try{if(await fetchWeather(actTrip,false))toast('Погода и место загружены!')}finally{b.disabled=false;b.textContent='🔄 Загрузить погоду и место';renderDetail()}
-}
-function renderTrips(){
-  const l=document.getElementById('tripsList'),pc=trips.filter(t=>!t.weatherLoaded).length,sb=document.getElementById('syncBtn');
-  sb.style.display=pc>0?'flex':'none';if(pc>0)sb.innerHTML=`🔄 Догрузить погоду и место (${pc})`;
-  if(!trips.length){l.innerHTML='<div class="card" style="text-align:center;color:var(--mut);padding:30px 16px;cursor:default">Нажмите <b>«НАЧАТЬ НОВУЮ РЫБАЛКУ»</b> в начале выезда.</div>';return}
-  l.innerHTML=trips.map(t=>{
-    const st='★'.repeat(t.rating)+'☆'.repeat(5-t.rating);
-    const fs={};let fishCount=0;
-    t.catches.forEach(c=>{
-      const items=c.catchItems||[],isCatch=(c.status||'Поимка')==='Поимка';
-      if(isCatch)fishCount+=items.length;
-      items.forEach(i=>{if(isCatch)fs[i.name]=(fs[i.name]||0)+(parseFloat(i.weight)||0)});
-    });
-    const ft=Object.entries(fs).map(([n,w])=>`<span class="tag tf">🐟 ${n}${w>0?': '+w.toFixed(2).replace(/\.00$/,'')+' кг':''}</span>`).join('');
-    return`<div class="card" onclick="openTripDetail('${t.id}')"><div class="ch"><div><div class="st">${t.spotName||'Рыбалка без названия'}</div><div class="ds">${fmtDate(t.date)} • Пойманных рыб: <b>${fishCount}</b> • <span style="color:var(--warn)">${st}</span></div></div><span class="pill ${t.weatherLoaded?'pd':'pp'}">${t.weatherLoaded?'✅ Погода есть':'⏳ Ждет сеть'}</span></div>${ft?`<div class="tags">${ft}</div>`:''}</div>`;
-  }).join('');
-}
-function openTripDetail(id){actTrip=id;document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));document.getElementById('scr-detail').classList.add('act');renderDetail()}
-function backToTrips(){actTrip=null;switchTab('trips',document.querySelectorAll('.ni')[0])}
-function renderDetail(){
-  const tr=trips.find(t=>t.id===actTrip);if(!tr)return;
-  document.getElementById('detSyncBtn').style.display=tr.weatherLoaded?'none':'flex';
-  const st='★'.repeat(tr.rating)+'☆'.repeat(5-tr.rating);let wh='';
-  if(tr.weatherLoaded&&tr.weatherSummary){
-    const w=tr.weatherSummary;
-    wh=`<div class="wb" style="margin-top:10px;margin-bottom:0"><div class="dp"><div class="pi"><b>Утро 08:00</b><br>${w.morning.temp}°C, ${w.morning.pressMm}мм<br>${w.morning.windDir}${w.morning.windMs}м/с<br><span style="color:var(--mut)">${w.morning.cond}</span></div><div class="pi"><b>День 14:00</b><br>${w.day.temp}°C, ${w.day.pressMm}мм<br>${w.day.windDir}${w.day.windMs}м/с<br><span style="color:var(--mut)">${w.day.cond}</span></div><div class="pi"><b>Вечер 20:00</b><br>${w.evening.temp}°C, ${w.evening.pressMm}мм<br>${w.evening.windDir}${w.evening.windMs}м/с<br><span style="color:var(--mut)">${w.evening.cond}</span></div></div><div class="tb"><div>📉 <b>Давление (3 дн):</b> ${w.pressTrend} • 🌙 ${w.moon}</div><div>🌡 <b>Воздух (3 дн):</b> ${w.tempTrend}</div><div>🌬 <b>Ветер (3д ➔ выезд):</b> ${w.windChain}</div></div></div>`;
-  }
-  const wtBadge=tr.waterType?`<span class="tag" style="margin-left:6px">${tr.waterType}</span>`:'';
-  document.getElementById('tripHeader').innerHTML=`<div class="ch"><div><div class="st">${tr.spotName||'Рыбалка без названия'}${wtBadge}</div><div class="ds">${fmtDate(tr.date)} (старт ${tr.startTime}) • <span style="color:var(--warn)">${st}</span></div></div><button class="btn bsec bsm" onclick="openTripModal()">✏️ Изменить</button></div>${tr.notes?`<div style="font-size:14px;margin-top:6px">📝 ${tr.notes}</div>`:''}${wh}`;
-  const cl=document.getElementById('catchesList');
-  if(!tr.catches.length){cl.innerHTML='<div class="card" style="text-align:center;color:var(--mut);cursor:default">Пока нет точек. Нажмите зеленую кнопку выше.</div>';return}
-  cl.innerHTML=tr.catches.map(c=>{
-    const cSt=c.status||'Поимка',isSeen=cSt==='Увидели рыбу';
-    const stTag=isSeen?`<span class="tag ts">📡 Увидели рыбу</span>`:`<span class="tag tf">🎣 Поимка</span>`;
-    const ft=(c.catchItems||[]).map(i=>`<span class="tag tf">${i.name}${i.weight?' ('+i.weight+' кг)':''}</span>`).join('');
-    const wt=c.waterTemp!==''?`<span class="tag">🌡 Вода: ${c.waterTemp}°C</span>`:'';
-    const dt=c.depth!==''?`<span class="tag">⚓ Глубина: ${c.depth} м</span>`:'';
-    let hwHtml='';
-    if(tr.weatherLoaded&&tr.hourlyWeather&&tr.hourlyWeather[c.hour]){const hw=tr.hourlyWeather[c.hour];hwHtml=`<div style="font-size:12px;color:var(--acc);margin-top:6px">🌤 Погода в ${c.time}: ${hw.temp}°C, ${hw.pressMm} мм, ветер ${hw.windDir} ${hw.windMs} м/с (${hw.cond})</div>`}
-    const mapBtn=c.lat&&c.lon?`<a href="${yandexMapUrl(c.lat,c.lon)}" target="_blank" class="maplink" onclick="event.stopPropagation()">🗺 ${c.lat}, ${c.lon} ↗</a>`:'';
-    return`<div class="ci ${isSeen?'seen':''}" onclick="openCatchModal('${c.id}')"><div class="chead"><span class="ctime">⏰ ${c.time} ${c.placeName?'— '+c.placeName:''}</span>${mapBtn}</div><div class="tags">${stTag}${ft}${wt}${dt}</div>${c.notes?`<div style="font-size:14px">${c.notes}</div>`:''}${hwHtml}</div>`;
-  }).join('');
-}
-function openTripModal(){
-  const tr=trips.find(t=>t.id===actTrip);if(!tr)return;updTGps(tr);
-  document.getElementById('tSpot').value=tr.spotName;document.getElementById('tNotes').value=tr.notes;setTripRating(tr.rating);
-  tmpWType='';setWaterType(tr.waterType||'');
-  const us=[...new Set(trips.map(t=>t.spotName).filter(Boolean))];
-  document.getElementById('sChips').innerHTML=us.slice(0,6).map(s=>`<div class="chip sc" onclick="document.getElementById('tSpot').value='${s}'">${s}</div>`).join('');
-  document.getElementById('tripModal').classList.add('open');
-}
-function closeTripModal(){document.getElementById('tripModal').classList.remove('open')}
-function setWaterType(wt){tmpWType=(tmpWType===wt)?'':wt;document.querySelectorAll('#wTypeChips .chip').forEach(c=>c.classList.toggle('sel',c.textContent===tmpWType))}
-function setTripRating(r){tmpRat=r;document.querySelectorAll('#tStars .sbtn').forEach((b,i)=>b.classList.toggle('act',i<r))}
-function saveTripDetails(){const tr=trips.find(t=>t.id===actTrip);if(!tr)return;tr.spotName=document.getElementById('tSpot').value.trim();tr.waterType=tmpWType;tr.rating=tmpRat;tr.notes=document.getElementById('tNotes').value.trim();saveTrips();renderDetail();closeTripModal();toast('Сохранено')}
-function deleteTrip(){if(confirm('Удалить весь этот день?')){trips=trips.filter(t=>t.id!==actTrip);saveTrips();closeTripModal();backToTrips()}}
-function openCatchModal(cid){
-  actCatch=cid;const tr=trips.find(t=>t.id===actTrip),c=tr?.catches.find(x=>x.id===cid);if(!c)return;
-  renderCWeather(tr,c);updCGps(c);setCatchStatus(c.status||'Поимка');
-  document.getElementById('cPlace').value=c.placeName;document.getElementById('cWater').value=c.waterTemp;document.getElementById('cDepth').value=c.depth;document.getElementById('cNotes').value=c.notes;
-  tmpFish={};(c.catchItems||[]).forEach(i=>tmpFish[i.name]=i.weight||'');renderFishUI();
-  document.getElementById('catchModal').classList.add('open');
-}
-function closeCatchModal(){document.getElementById('catchModal').classList.remove('open')}
-function setCatchStatus(st){
-  tmpStatus=st;
-  document.querySelectorAll('#statusChips .chip').forEach(c=>{
-    const val=c.getAttribute('data-st');c.classList.remove('sel','sel-warn');
-    if(val===st)c.classList.add(st==='Увидели рыбу'?'sel-warn':'sel');
-  });
-}
-function toggleFish(n){if(Object.prototype.hasOwnProperty.call(tmpFish,n))delete tmpFish[n];else tmpFish[n]='';renderFishUI()}
-function updWeight(n,v){tmpFish[n]=v}
-function renderFishUI(){
-  document.querySelectorAll('#fishChips .chip').forEach(c=>c.classList.toggle('sel',Object.prototype.hasOwnProperty.call(tmpFish,c.textContent)));
-  const b=document.getElementById('fwBox'),ks=Object.keys(tmpFish);
-  b.innerHTML=ks.length?ks.map(n=>`<div class="fwr"><span>🐟 ${n} (кг):</span><input type="number" step="0.05" placeholder="Вес, кг" value="${tmpFish[n]}" oninput="updWeight('${n}',this.value)"></div>`).join(''):'';
-}
-function saveCatchDetails(){
-  const tr=trips.find(t=>t.id===actTrip),c=tr?.catches.find(x=>x.id===actCatch);if(!c)return;
-  c.status=tmpStatus;c.placeName=document.getElementById('cPlace').value.trim();
-  c.catchItems=Object.entries(tmpFish).map(([n,w])=>({name:n,weight:w.trim()}));
-  c.waterTemp=document.getElementById('cWater').value;c.depth=document.getElementById('cDepth').value;c.notes=document.getElementById('cNotes').value.trim();
-  saveTrips();renderDetail();closeCatchModal();toast('Точка сохранена');
-}
-function deleteCatch(){if(confirm('Удалить точку?')){const tr=trips.find(t=>t.id===actTrip);if(tr){tr.catches=tr.catches.filter(x=>x.id!==actCatch);saveTrips();renderDetail()}closeCatchModal()}}
-function saveTrips(){localStorage.setItem('fishing_trips_v4',JSON.stringify(trips))}
-function popSpots(){const s=document.getElementById('fSpot'),sp=[...new Set(trips.map(t=>t.spotName).filter(Boolean))];s.innerHTML='<option value="ALL">Все водоемы</option>'+sp.map(x=>`<option value="${x}">${x}</option>`).join('')}
-function renderAnalytics(){
-  const out=document.getElementById('anOut'),ff=document.getElementById('fFish').value,sf=document.getElementById('fSpot').value;
-  let fl=trips.filter(t=>t.weatherLoaded&&t.weatherSummary);
-  if(sf!=='ALL')fl=fl.filter(t=>t.spotName===sf);
-  if(ff!=='ALL')fl=fl.filter(t=>t.catches.some(c=>(c.catchItems||[]).some(i=>i.name===ff)));
-  if(!fl.length){out.innerHTML='<div class="card" style="color:var(--mut);text-align:center;cursor:default">Нет выездов с загруженной погодой под выбранный фильтр.</div>';return}
-  const gt=fl.filter(t=>t.rating>=4),bt=fl.filter(t=>t.rating<=2);
-  const avg=(a,fn)=>a.length?(a.reduce((x,y)=>x+fn(y),0)/a.length).toFixed(1):'—';
-  const top=a=>{if(!a.length)return'—';const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]};
-  const gc=gt.flatMap(t=>t.catches).filter(c=>ff==='ALL'||(c.catchItems||[]).some(i=>i.name===ff));
-  let tw=0;fl.forEach(t=>t.catches.forEach(c=>{if((c.status||'Поимка')==='Поимка')(c.catchItems||[]).forEach(i=>{if(ff==='ALL'||i.name===ff)tw+=parseFloat(i.weight)||0})}));
-  out.innerHTML=`<div class="card" style="cursor:default"><div class="scard" style="margin:0"><div class="stitle">Общий пойманный вес (${ff==='ALL'?'вся рыба':ff})</div><div class="sval" style="color:var(--acc);font-size:20px">⚖️ ${tw.toFixed(2).replace(/\.00$/,'')} кг</div></div></div><div class="card" style="cursor:default"><h3 style="margin-top:0;color:var(--ok)">✅ В ПЛЮС (4–5★: ${gt.length} выездов)</h3><div class="scard"><div class="stitle">Давление и тренд (3 дн)</div><div class="sval" style="color:var(--ok)">${avg(gt,t=>t.weatherSummary.pressMm)} мм (сдвиг: ${avg(gt,t=>t.weatherSummary.pressDiff)} мм)</div></div><div class="scard"><div class="stitle">Лучший ветер и Луна</div><div class="sval">${top(gt.map(t=>t.weatherSummary.windDir))} • ${top(gt.map(t=>t.weatherSummary.moon))}</div></div><div class="scard"><div class="stitle">Рабочая вода и глубина</div><div class="sval">🌡 ${avg(gc.filter(c=>c.waterTemp!==''),c=>+c.waterTemp)}°C • ⚓ ${avg(gc.filter(c=>c.depth!==''),c=>+c.depth)} м</div></div></div><div class="card" style="cursor:default"><h3 style="margin-top:0;color:var(--err)">⛔ В МИНУС (1–2★: ${bt.length} выездов)</h3><div class="scard"><div class="stitle">Давление при пролетах</div><div class="sval" style="color:var(--err)">${avg(bt,t=>t.weatherSummary.pressMm)} мм (сдвиг: ${avg(bt,t=>t.weatherSummary.pressDiff)} мм)</div></div><div class="scard"><div class="stitle">Неудачный ветер и Луна</div><div class="sval">${top(bt.map(t=>t.weatherSummary.windDir))} • ${top(bt.map(t=>t.weatherSummary.moon))}</div></div></div>`;
-}
-function getTripsForExport(){
-  if(!trips.length)return[];
-  const p=document.getElementById('expPeriod')?.value||'ALL';
-  if(p==='LAST')return[trips[0]];
-  if(p==='WEEK'){const lim=new Date();lim.setDate(lim.getDate()-7);const s=lim.toISOString().split('T')[0];return trips.filter(t=>t.date>=s)}
-  return trips;
-}
-function copyReport(isAnon){
-  const list=getTripsForExport();if(!list.length){toast('Нет выездов за выбранный период');return}
-  let tx=isAnon?"АНОНИМНЫЙ ОТЧЕТ В ОБЩУЮ КОПИЛКУ (без названий мест и GPS):\n\n":"ПОЛНЫЙ ЛИЧНЫЙ ОТЧЕТ ПО РЫБАЛКАМ (с GPS и почасовой погодой):\n\n";
-  list.forEach((t,i)=>{
-    const pl=isAnon?`Тип водоема: ${t.waterType||'Не указан'}`:`Место: ${t.spotName||'Без названия'}${t.waterType?' ('+t.waterType+')':''}`;
-    tx+=`=== ВЫЕЗД ${i+1}: ${fmtDate(t.date)} | ${pl} | Оценка дня: ${t.rating}/5 ===\n`;
-    if(t.weatherLoaded&&t.weatherSummary){
-      const w=t.weatherSummary;
-      tx+=`Погода дня: Утро ${w.morning.temp}°C (${w.morning.cond}), День ${w.day.temp}°C (${w.day.cond}), Вечер ${w.evening.temp}°C (${w.evening.cond}).\n`;
-      tx+=`Давление: ${w.pressMm} мм (${w.pressTrend}) | Воздух 3 дн: ${w.tempTrend} | Ветер 3 дн: ${w.windChain} | Луна: ${w.moon}.\n`;
-    }
-    if(t.notes)tx+=`Заметка по дню: ${t.notes}\n`;
-    if(t.catches.length){
-      tx+=`Точки и события:\n`;
-      [...t.catches].reverse().forEach((c,idx)=>{
-        const st=c.status||'Поимка';
-        const fs=(c.catchItems||[]).map(x=>`${x.name}${x.weight?' '+x.weight+'кг':''}`).join(', ')||'не указан';
-        const loc=isAnon?`Точка #${idx+1}`:`${c.placeName||'Точка #'+(idx+1)} [GPS: ${c.lat}, ${c.lon}]`;
-        let hwStr='';
-        if(t.weatherLoaded&&t.hourlyWeather&&t.hourlyWeather[c.hour]){const hw=t.hourlyWeather[c.hour];hwStr=` | Погода в ${c.time}: ${hw.temp}°C, ${hw.pressMm} мм, ветер ${hw.windDir} ${hw.windMs} м/с (${hw.cond})`}
-        tx+=`  - ${c.time} (${loc}) | Статус: ${st} | Рыба: [${fs}] | Вода: ${c.waterTemp||'?'}°C, Глубина: ${c.depth||'?'}м${hwStr}. ${c.notes?'Заметка: '+c.notes:''}\n`;
-      });
-    }
-    tx+="\n";
-  });
-  navigator.clipboard.writeText(tx).then(()=>toast(isAnon?'Анонимный отчет скопирован!':'Полный отчет скопирован!'));
-}
-function exportCSV(){
-  const list=getTripsForExport();if(!list.length){toast('Нет данных для выгрузки');return}
-  const sep=';',NL=String.fromCharCode(13,10);
-  const headers=['Дата','Водоем','Тип водоема','Оценка дня','Время','Точка','GPS Широта','GPS Долгота','Статус','Вид рыбы','Вес (кг)','Темп. воды (°C)','Глубина (м)','Воздух (°C)','Давление (мм)','Ветер','Луна','Заметка'];
-  const esc=v=>`"${String(v??'').replace(/"/g,'""').replace(/\r?\n/g,' ')}"`;
-  const rows=[headers.map(esc).join(sep)];
-  list.forEach(t=>{
-    const moon=t.weatherSummary?.moon||'';
-    if(!t.catches.length){
-      rows.push([fmtDate(t.date),t.spotName,t.waterType,t.rating,'','','','','','','','','','','','',moon,t.notes].map(esc).join(sep));
-    }else{
-      [...t.catches].reverse().forEach(c=>{
-        const hw=(t.weatherLoaded&&t.hourlyWeather&&t.hourlyWeather[c.hour])?t.hourlyWeather[c.hour]:null;
-        const items=c.catchItems&&c.catchItems.length?c.catchItems:[{name:'',weight:''}];
-        items.forEach(item=>{
-          rows.push([
-            fmtDate(t.date),t.spotName,t.waterType,t.rating,c.time,c.placeName,
-            String(c.lat||'').replace('.',','),String(c.lon||'').replace('.',','),
-            c.status||'Поимка',item.name,String(item.weight||'').replace('.',','),
-            String(c.waterTemp||'').replace('.',','),String(c.depth||'').replace('.',','),
-            hw?hw.temp:'',hw?hw.pressMm:'',hw?`${hw.windDir} ${hw.windMs} м/с`:'',moon,c.notes
-          ].map(esc).join(sep));
-        });
-      });
-    }
-  });
-  const blob=new Blob(['\uFEFF'+rows.join(NL)],{type:'text/csv;charset=utf-8;'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fishing_excel_${fmtDate(nowStr().date)}.csv`;a.click();
-  toast('Таблица для Excel скачана!');
-}
-function exportData(){const n=nowStr(),b=new Blob([JSON.stringify(trips,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`fishing_${fmtDate(n.date)}.json`;a.click()}
-function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(Array.isArray(d)){trips=d;saveTrips();renderTrips();toast('База восстановлена!')}}catch(err){alert('Ошибка файла')}};r.readAsText(f)}
-renderTrips();
-</script>
-</body>
-</html>
