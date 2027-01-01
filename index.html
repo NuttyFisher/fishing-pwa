@@ -93,7 +93,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 </style>
 </head>
 <body>
-<header><h1>🎣 Дневник Рыбака v12.2</h1><span id="nb" class="badge">Онлайн</span></header>
+<header><h1>🎣 Дневник Рыбака v12.3</h1><span id="nb" class="badge">Онлайн</span></header>
 <div id="toast" class="toast"></div>
 <div id="scr-trips" class="box scr act">
   <div class="promo-card">
@@ -129,7 +129,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
   </div>
   <div id="anOut"></div>
   <div class="card" style="cursor:default;margin-top:12px">
-    <h3 style="margin-top:0">Выгрузка отчетов, таблиц и эхолота</h3>
+    <h3 style="margin-top:0">Выгрузка отчетов и таблиц</h3>
     <label>Период выгрузки</label>
     <select id="expPeriod">
       <option value="LAST">Только последний выезд</option>
@@ -138,9 +138,9 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
     </select>
     <button class="btn bp" style="margin-bottom:10px" onclick="copyReport(false)">📋 Личный полный отчет (с GPS и погодой)</button>
     <button class="btn bsec" style="margin-bottom:10px;border:1px solid var(--acc);color:var(--acc)" onclick="copyReport(true)">🕵️ Анонимный отчет (в общую копилку без точек)</button>
-    <button class="btn bsec" style="margin-bottom:10px" onclick="exportCSV()">📊 Скачать таблицу для Excel (CSV)</button>
-    <button class="btn bsec" style="border:1px solid var(--ok);color:var(--ok)" onclick="exportGPX()">🛰 Экспорт точек для эхолота (GPX)</button>
+    <button class="btn bsec" onclick="exportCSV()">📊 Скачать таблицу для Excel (CSV)</button>
   </div>
+
 </div>
 
 <div id="scr-guide" class="box scr">
@@ -175,7 +175,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
       <li><b>🏆 Личные рекорды (Зал славы):</b> Вверху вкладки «Аналитика» автоматически собираются самые крупные трофеи по каждому виду рыбы. Нажатие на рекорд открывает ту самую точку.</li>
       <li><b>📋 Личный / 🕵️ Анонимный отчет:</b> Полный отчет включает GPS и почасовую погоду; анонимный вырезает названия мест и координаты для безопасной отправки в общую копилку.</li>
       <li><b>📊 Таблица Excel (CSV):</b> Выгружает таблицу для Excel или Google Таблиц.</li>
-      <li><b>🛰 Экспорт и Импорт Garmin (GPX):</b> Выгружайте точки из дневника в <b>Garmin ActiveCaptain</b> или загружайте точки из эхолота обратно в дневник во вкладке «База».</li>
+            <li><b>🛰 Синхронизация с эхолотом Garmin (GPX):</b> Во вкладке «База» можно выгружать точки в <b>Garmin ActiveCaptain</b> или загружать точки из эхолота обратно в дневник.</li>
     </ul>
   </div>
   <div class="card gsec" style="cursor:default">
@@ -196,11 +196,18 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 </div>
 
 <div id="scr-settings" class="box scr">
-  <div class="card" style="cursor:default">
+    <div class="card" style="cursor:default">
     <h3 style="margin-top:0">Синхронизация с эхолотом (Garmin / Lowrance)</h3>
-    <p style="font-size:13px;color:var(--mut);margin-top:0">Загрузите файл <b>.gpx</b>, выгруженный из приложения Garmin ActiveCaptain — точки появятся в дневнике с координатами и названиями.</p>
+    <p style="font-size:13px;color:var(--mut);margin-top:0">Обмен точками через стандартный файл <b>.gpx</b> и приложение Garmin ActiveCaptain.</p>
+    <label>Период для выгрузки точек в эхолот</label>
+    <select id="gpxPeriod">
+      <option value="LAST">Только последний выезд</option>
+      <option value="WEEK">За последние 7 дней</option>
+      <option value="ALL" selected>Вся база выездов</option>
+    </select>
+    <button class="btn bsec" style="margin-bottom:10px;border:1px solid var(--ok);color:var(--ok)" onclick="exportGPX()">📤 Экспорт точек в эхолот (GPX)</button>
     <input type="file" id="impGpxFile" accept=".gpx,application/gpx+xml,text/xml" style="display:none" onchange="importGPX(event)">
-    <button class="btn bsec" style="border:1px solid var(--acc);color:var(--acc)" onclick="document.getElementById('impGpxFile').click()">🛰 Импорт точек из эхолота (GPX)</button>
+    <button class="btn bsec" style="border:1px solid var(--acc);color:var(--acc)" onclick="document.getElementById('impGpxFile').click()">📥 Импорт точек из эхолота (GPX)</button>
   </div>
   <div class="card" style="cursor:default">
     <h3 style="margin-top:0">Резервная копия базы</h3>
@@ -823,7 +830,12 @@ function exportCSV(){
   toast('Таблица для Excel скачана!');
 }
 function exportGPX(){
-  const list=getTripsForExport(),pts=[];
+  function exportGPX(){
+  const p=document.getElementById('gpxPeriod')?.value||'ALL';
+  let list=trips;
+  if(p==='LAST')list=trips.length?[trips[0]]:[];
+  if(p==='WEEK'){const lim=new Date();lim.setDate(lim.getDate()-7);const s=lim.toISOString().split('T')[0];list=trips.filter(t=>t.date>=s)}
+  const pts=[];
   list.forEach(t=>{
     const shortDate=fmtDate(t.date).slice(0,5);
     [...t.catches].reverse().forEach(c=>{
