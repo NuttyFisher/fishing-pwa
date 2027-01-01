@@ -41,7 +41,10 @@ header h1{margin:0;font-size:19px}
 .tag{background:var(--cl);padding:4px 9px;border-radius:8px;font-size:12px;font-weight:600}
 .tf{background:rgba(56,189,248,.2);color:var(--acc)}
 .ts{background:rgba(234,179,8,.2);color:var(--warn)}
-.wb{background:rgba(15,23,42,.75);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;border:1px solid rgba(56,189,248,.25)}
+.wb{background:rgba(15,23,42,.75);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13px;border:1px solid rgba(56,189,248,.25)}
+.wsum{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--acc);cursor:pointer;user-select:none}
+.wbody{display:none;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
+.wb.open .wbody{display:block}
 .dp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;text-align:center}
 .pi{background:rgba(30,41,59,.8);padding:6px 4px;border-radius:8px;font-size:12px}
 .tb{border-top:1px solid rgba(255,255,255,.08);padding-top:8px;margin-top:8px;color:#cbd5e1}
@@ -497,7 +500,7 @@ function renderCWeather(tr,c){
   const sunLine=sun?('<div style="margin-top:4px;color:#fde047">🌅 Восход: <b>'+sun.rise+'</b> • 🌇 Закат: <b>'+sun.set+'</b>'+(gRel&&gRel!=='день'?' ('+gRel+')':'')+'</div>'):'';
   if(tr&&tr.weatherLoaded&&tr.hourlyWeather&&tr.hourlyWeather[c.hour]){
     const hw=tr.hourlyWeather[c.hour],w=tr.weatherSummary;
-    b.innerHTML='<div style="font-weight:700;color:var(--acc);margin-bottom:6px">🌤 Погода ('+fmtDate(tr.date)+' в '+c.time+'):</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px"><div>🌡 Воздух: <b>'+hw.temp+'°C</b></div><div>🧭 Давление: <b>'+hw.pressMm+' мм</b></div><div>💨 Ветер: <b>'+hw.windDir+' '+hw.windMs+' м/с</b></div><div>🌙 Луна: <b>'+w.moon+'</b></div></div><div style="font-size:12px;color:#cbd5e1;border-top:1px solid rgba(255,255,255,.1);padding-top:6px"><div>📉 <b>Давление (3 дн):</b> '+w.pressTrend+'</div><div>🌬 <b>Ветер (3д ➔ выезд):</b> '+w.windChain+'</div>'+sunLine+'</div>';
+    b.innerHTML='<div class="wsum" onclick="this.parentElement.classList.toggle(\'open\')"><span>🌤 Погода в '+c.time+' ('+hw.temp+'°C, '+hw.pressMm+' мм)</span><span>▾</span></div><div class="wbody"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px"><div>🌡 Воздух: <b>'+hw.temp+'°C</b></div><div>🧭 Давление: <b>'+hw.pressMm+' мм</b></div><div>💨 Ветер: <b>'+hw.windDir+' '+hw.windMs+' м/с</b></div><div>🌙 Луна: <b>'+w.moon+'</b></div></div><div style="font-size:12px;color:#cbd5e1;border-top:1px solid rgba(255,255,255,.1);padding-top:6px"><div>📉 <b>Давление (3 дн):</b> '+w.pressTrend+'</div><div>🌬 <b>Ветер (3д ➔ выезд):</b> '+w.windChain+'</div>'+sunLine+'</div></div>';
   }else{
     b.innerHTML='<div style="color:var(--warn);display:flex;justify-content:space-between;align-items:center;gap:8px"><span>⏳ Погода не загружена</span><button type="button" class="btn bw bsm" style="margin:0" onclick="loadWFromCatch()">🔄 Загрузить</button></div>'+(sunLine?'<div style="font-size:12px;margin-top:6px">'+sunLine+'</div>':'');
   }
@@ -582,11 +585,11 @@ function renderDetail(){
   const st='★'.repeat(tr.rating)+'☆'.repeat(5-tr.rating);let wh='';
   const sun=getSunTimes(tr.date,tr.lat,tr.lon);
   const sunRow=sun?('<div>🌅 <b>Восход:</b> '+sun.rise+' • 🌇 <b>Закат:</b> '+sun.set+'</div>'):'';
-  if(tr.weatherLoaded&&tr.weatherSummary){
+    if(tr.weatherLoaded&&tr.weatherSummary){
     const w=tr.weatherSummary;
-    wh='<div class="wb" style="margin-top:10px;margin-bottom:0"><div class="dp"><div class="pi"><b>Утро 08:00</b><br>'+w.morning.temp+'°C, '+w.morning.pressMm+'мм<br>'+w.morning.windDir+w.morning.windMs+'м/с<br><span style="color:var(--mut)">'+w.morning.cond+'</span></div><div class="pi"><b>День 14:00</b><br>'+w.day.temp+'°C, '+w.day.pressMm+'мм<br>'+w.day.windDir+w.day.windMs+'м/с<br><span style="color:var(--mut)">'+w.day.cond+'</span></div><div class="pi"><b>Вечер 20:00</b><br>'+w.evening.temp+'°C, '+w.evening.pressMm+'мм<br>'+w.evening.windDir+w.evening.windMs+'м/с<br><span style="color:var(--mut)">'+w.evening.cond+'</span></div></div><div class="tb"><div>📉 <b>Давление (3 дн):</b> '+w.pressTrend+' • 🌙 '+w.moon+'</div><div>🌡 <b>Воздух (3 дн):</b> '+w.tempTrend+'</div><div>🌬 <b>Ветер (3д ➔ выезд):</b> '+w.windChain+'</div>'+sunRow+'</div></div>';
+    wh='<div class="wb" style="margin-top:10px;margin-bottom:0"><div class="wsum" onclick="this.parentElement.classList.toggle(\'open\')"><span>🌤 Погода дня, тренды и восход/закат</span><span>▾</span></div><div class="wbody"><div class="dp"><div class="pi"><b>Утро 08:00</b><br>'+w.morning.temp+'°C, '+w.morning.pressMm+'мм<br>'+w.morning.windDir+w.morning.windMs+'м/с<br><span style="color:var(--mut)">'+w.morning.cond+'</span></div><div class="pi"><b>День 14:00</b><br>'+w.day.temp+'°C, '+w.day.pressMm+'мм<br>'+w.day.windDir+w.day.windMs+'м/с<br><span style="color:var(--mut)">'+w.day.cond+'</span></div><div class="pi"><b>Вечер 20:00</b><br>'+w.evening.temp+'°C, '+w.evening.pressMm+'мм<br>'+w.evening.windDir+w.evening.windMs+'м/с<br><span style="color:var(--mut)">'+w.evening.cond+'</span></div></div><div class="tb"><div>📉 <b>Давление (3 дн):</b> '+w.pressTrend+' • 🌙 '+w.moon+'</div><div>🌡 <b>Воздух (3 дн):</b> '+w.tempTrend+'</div><div>🌬 <b>Ветер (3д ➔ выезд):</b> '+w.windChain+'</div>'+sunRow+'</div></div></div>';
   }else if(sunRow){
-    wh='<div class="wb" style="margin-top:10px;margin-bottom:0">'+sunRow+'</div>';
+    wh='<div class="wb" style="margin-top:10px;margin-bottom:0"><div class="wsum" onclick="this.parentElement.classList.toggle(\'open\')"><span>🌅 Восход и закат дня</span><span>▾</span></div><div class="wbody">'+sunRow+'</div></div>';
   }
   const wtBadge=tr.waterType?'<span class="tag" style="margin-left:6px">'+tr.waterType+'</span>':'';
   document.getElementById('tripHeader').innerHTML='<div class="ch"><div><div class="st">'+(tr.spotName||'Рыбалка без названия')+wtBadge+'</div><div class="ds">'+fmtDate(tr.date)+' (старт '+tr.startTime+') • <span style="color:var(--warn)">'+st+'</span></div></div><button class="btn bsec bsm" onclick="openTripModal()">✏️ Изменить</button></div>'+(tr.notes?'<div style="font-size:14px;margin-top:6px">📝 '+tr.notes+'</div>':'')+wh;
