@@ -70,16 +70,21 @@ input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--cl)
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .cbtn{background:none;border:none;color:var(--mut);font-size:28px;cursor:pointer;padding:0 8px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px solid var(--cl);display:flex;height:70px;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
-.ni{flex:1;background:none;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;cursor:pointer}
+.ni{flex:1;background:none;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;cursor:pointer;padding:4px 2px;text-align:center}
 .ni.act{color:var(--acc)}
 .scard{background:rgba(15,23,42,.5);padding:12px;border-radius:10px;margin-bottom:10px}
 .stitle{font-size:13px;color:var(--mut);margin-bottom:4px}
 .sval{font-size:16px;font-weight:700}
+.gsec{font-size:14px;color:#e2e8f0;line-height:1.5}
+.gsec h4{margin:0 0 8px;color:var(--acc);font-size:16px}
+.gsec p{margin:0 0 8px}
+.gsec ul{margin:0 0 8px;padding-left:18px}
+.gsec li{margin-bottom:6px}
 .toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#0284c7;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;font-weight:600;z-index:300;display:none;text-align:center;max-width:90%}
 </style>
 </head>
 <body>
-<header><h1>🎣 Дневник Рыбака v11.1</h1><span id="nb" class="badge">Онлайн</span></header>
+<header><h1>🎣 Дневник Рыбака v11.2</h1><span id="nb" class="badge">Онлайн</span></header>
 <div id="toast" class="toast"></div>
 <div id="scr-trips" class="box scr act">
   <div class="promo-card">
@@ -125,6 +130,48 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
     <button class="btn bsec" style="margin-bottom:10px;border:1px solid var(--acc);color:var(--acc)" onclick="copyReport(true)">🕵️ Анонимный отчет (в общую копилку без точек)</button>
     <button class="btn bsec" style="margin-bottom:10px" onclick="exportCSV()">📊 Скачать таблицу для Excel (CSV)</button>
     <button class="btn bsec" style="border:1px solid var(--ok);color:var(--ok)" onclick="exportGPX()">🛰 Экспорт точек для эхолота (GPX)</button>
+  </div>
+</div>
+
+<div id="scr-guide" class="box scr">
+  <div class="card gsec" style="cursor:default">
+    <h4>1. Установка и безопасность данных</h4>
+    <ul>
+      <li><b>Как установить на экран:</b> Откройте сайт в Safari (iPhone) или Chrome (Android) ➔ нажмите «Поделиться» (или меню браузера) ➔ <b>«На экран "Домой"»</b>.</li>
+      <li><b>Конфиденциальность:</b> Все ваши точки, GPS-координаты и уловы хранятся <b>только в памяти вашего телефона</b>. Никто не видит ваши места, пока вы сами не поделитесь ими.</li>
+      <li><b>Работа в глуши:</b> Приложение работает без интернета. GPS точек телефон ловит напрямую со спутников.</li>
+    </ul>
+  </div>
+  <div class="card gsec" style="cursor:default">
+    <h4>2. Вкладка «📒 Рыбалки» (Старт дня)</h4>
+    <ul>
+      <li><b>🎣 НАЧАТЬ НОВУЮ РЫБАЛКУ:</b> Нажимается в начале рыбалки. Создает день, ловит GPS и при наличии сети само определяет водоем/район.</li>
+      <li><b>Тип водоема:</b> Выберите <i>Большое озеро / Река / Залив / Малое озеро</i> — это нужно для анонимных отчетов вместо секретного названия места.</li>
+      <li><b>Оценка (1★–5★):</b> Ваша оценка клева за день, по которой строится аналитика.</li>
+      <li><b>🔄 Догрузить погоду и место:</b> Если на воде не было связи, нажмите эту кнопку дома — подтянется почасовая погода за день, фаза Луны и история погоды за 3 предыдущих дня.</li>
+    </ul>
+  </div>
+  <div class="card gsec" style="cursor:default">
+    <h4>3. Точки, уловы и Яндекс Карты</h4>
+    <ul>
+      <li><b>📍 + ДОБАВИТЬ ТОЧКУ / УЛОВ:</b> Фиксирует время, GPS и автоматически подставляет температуру воды с прошлой точки.</li>
+      <li><b>🗺 Нажатие на координаты:</b> Клик по желтой плашке с координатами сразу открывает <b>Яндекс Карты</b> с точкой на карте.</li>
+      <li><b>Статус «🎣 Поимка»:</b> Пойманная рыба (идет в общий вес и счетчик хвостов).</li>
+      <li><b>Статус «📡 Увидели рыбу»:</b> Выход крупной рыбы в Panoptix/эхолоте, пустая поклевка или сход без поимки.</li>
+    </ul>
+  </div>
+  <div class="card gsec" style="cursor:default">
+    <h4>4. Аналитика, отчеты и эхолот Garmin</h4>
+    <ul>
+      <li><b>📋 Личный полный отчет:</b> Копирует текст со всеми координатами GPS, названиями мест и почасовой погодой на момент каждой поимки.</li>
+      <li><b>🕵️ Анонимный отчет (в общую копилку):</b> Вырезает название водоема, названия точек и GPS-координаты (оставляя только Тип водоема, погоду, глубину, рыбу и приманки) — безопасно для отправки в общий чат.</li>
+      <li><b>📊 Таблица Excel (CSV):</b> Скачивает файл для Excel или Google Таблиц (в Google Таблицах: <i>Файл ➔ Импортировать ➔ Загрузка</i>).</li>
+      <li><b>🛰 Экспорт для эхолота (GPX):</b> Скачивает файл с вашими точками и иконками рыбок. На телефоне нажмите на файл ➔ «Поделиться» ➔ <b>Garmin ActiveCaptain</b> — точки перенесутся в картплоттер.</li>
+    </ul>
+  </div>
+  <div class="card gsec" style="cursor:default">
+    <h4>5. Резервная копия (Вкладка «⚙️ База»)</h4>
+    <p>Раз в месяц нажимайте <b>«⬇️ Сохранить базу в файл (JSON)»</b> и отправляйте файл себе в «Избранное» в Telegram, чтобы не потерять записи при смене телефона или очистке браузера.</p>
   </div>
 </div>
 
@@ -205,9 +252,10 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 </div>
 
 <nav>
-  <button class="ni act" onclick="switchTab('trips',this)"><span style="font-size:22px">📒</span><span>Рыбалки</span></button>
-  <button class="ni" onclick="switchTab('analytics',this)"><span style="font-size:22px">📊</span><span>Аналитика</span></button>
-  <button class="ni" onclick="switchTab('settings',this)"><span style="font-size:22px">⚙️</span><span>База</span></button>
+  <button class="ni act" onclick="switchTab('trips',this)"><span style="font-size:20px">📒</span><span>Рыбалки</span></button>
+  <button class="ni" onclick="switchTab('analytics',this)"><span style="font-size:20px">📊</span><span>Аналитика</span></button>
+  <button class="ni" onclick="switchTab('guide',this)"><span style="font-size:20px">📖</span><span>Руководство пользователя</span></button>
+  <button class="ni" onclick="switchTab('settings',this)"><span style="font-size:20px">⚙️</span><span>База</span></button>
 </nav>
 <script>
 const FB_COORDS={lat:59.9386,lon:30.3141};
@@ -378,7 +426,7 @@ async function syncSingleTripWeather(){
 function renderTrips(){
   const l=document.getElementById('tripsList'),pc=trips.filter(t=>!t.weatherLoaded).length,sb=document.getElementById('syncBtn');
   sb.style.display=pc>0?'flex':'none';if(pc>0)sb.innerHTML='🔄 Догрузить погоду и место ('+pc+')';
-  if(!trips.length){l.innerHTML='<div class="card" style="text-align:center;color:var(--mut);padding:30px 16px;cursor:default">Нажмите <b>«НАЧАТЬ НОВУЮ РЫБАЛКУ»</b> в начале выезда.</div>';return}
+  if(!trips.length){l.innerHTML='<div class="card" style="text-align:center;color:var(--mut);padding:30px 16px;cursor:default">Нажмите <b>«НАЧАТЬ НОВУЮ РЫБАЛКУ»</b> в начале рыбалки.</div>';return}
   l.innerHTML=trips.map(t=>{
     const st='★'.repeat(t.rating)+'☆'.repeat(5-t.rating),fs={};let fishCount=0;
     t.catches.forEach(c=>{
