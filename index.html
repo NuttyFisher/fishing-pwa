@@ -93,7 +93,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 </style>
 </head>
 <body>
-<header><h1>🎣 Дневник Рыбака v12.1</h1><span id="nb" class="badge">Онлайн</span></header>
+<header><h1>🎣 Дневник Рыбака v12.2</h1><span id="nb" class="badge">Онлайн</span></header>
 <div id="toast" class="toast"></div>
 <div id="scr-trips" class="box scr act">
   <div class="promo-card">
@@ -181,6 +181,17 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
   <div class="card gsec" style="cursor:default">
     <h4>5. Резервная копия (Вкладка «⚙️ База»)</h4>
     <p>Для защиты записей при смене телефона используйте <b>«Быструю копию (только текст)»</b> раз в неделю или <b>«Полный архив (текст + все фото)»</b> раз в месяц.</p>
+  </div>
+    <div class="card gsec" style="cursor:default;border-color:rgba(239,68,68,.4)">
+    <h4 style="color:#f87171">6. Как не потерять записи (Важно знать)</h4>
+    <p><b>Что УДАЛИТ ваши записи и фото:</b></p>
+    <ul>
+      <li><b>Удаление иконки приложения с экрана «Домой»:</b> На iPhone иконка хранит свою отдельную базу — её удаление сотрет все рыбалки.</li>
+      <li><b>Очистка «Данных сайтов» в настройках браузера:</b> Удаление данных <code>github.io</code> в Safari или галочка «Данные сайтов» при очистке истории в Chrome сотрут записи.</li>
+      <li><b>Работа в режиме «Инкогнито»:</b> В приватной вкладке записи исчезают сразу после закрытия браузера.</li>
+      <li><b>Смена телефона или сброс до заводских настроек.</b></li>
+    </ul>
+    <p><b>Что БЕЗОПАСНО (записи останутся на месте):</b> Перезагрузка и выключение телефона, разрядка на морозе, обновление iOS/Android и выход новых версий самого дневника.</p>
   </div>
 </div>
 
@@ -288,6 +299,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b1120;border-top:1px sol
 const FB_COORDS={lat:59.9386,lon:30.3141};
 let trips=JSON.parse(localStorage.getItem('fishing_trips_v4')||'[]'),actTrip=null,actCatch=null,tmpRat=3,tmpWType='',tmpStatus='Поимка',tmpFish={},tmpPhotos=[];
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 // Безлимитное хранилище фотографий в памяти телефона (IndexedDB)
 const PhotoDB={
