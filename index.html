@@ -308,7 +308,6 @@ let trips=JSON.parse(localStorage.getItem('fishing_trips_v4')||'[]'),actTrip=nul
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
-// Безлимитное хранилище фотографий в памяти телефона (IndexedDB)
 const PhotoDB={
   db:null,
   open(){
@@ -378,6 +377,7 @@ function compressImage(file,maxSide=700,qual=0.72){
 
 (function(){
   const img=document.getElementById('authorPic');
+  if(!img)return;
   const variants=['./author.jpeg','./Author.jpg','./Author.jpeg','./author.JPG','./author.JPEG'];
   let idx=0;
   img.onerror=function(){if(idx<variants.length){img.src=variants[idx++]}else{img.style.display='none'}};
@@ -387,13 +387,12 @@ function openTelegram(){
   window.location.href='tg://resolve?domain=Nutty_Fish';
   setTimeout(()=>{window.open(['https://','t.me/','Nutty_Fish'].join(''),'_blank')},700);
 }
-function updNet(){const b=document.getElementById('nb');b.textContent=navigator.onLine?'Онлайн':'Офлайн';b.classList.toggle('off',!navigator.onLine)}
+function updNet(){const b=document.getElementById('nb');if(!b)return;b.textContent=navigator.onLine?'Онлайн':'Офлайн';b.classList.toggle('off',!navigator.onLine)}
 window.addEventListener('online',updNet);window.addEventListener('offline',updNet);updNet();
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
+function toast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
 function fmtDate(d){if(!d||!d.includes('-'))return d||'';const p=d.split('-');return p.length===3?(p[2]+'.'+p[1]+'.'+p[0]):d}
 function yandexMapUrl(lat,lon){const host=['https://','yandex.ru','/maps/'].join('');return host+'?pt='+lon+','+lat+'&z=15&l=map'}
 
-// Математический расчет восхода, заката и золотого часа по координатам и дате (работает офлайн)
 function getSunTimes(dateStr,lat,lon){
   if(!dateStr||!lat||!lon)return null;
   const p=dateStr.split('-').map(Number);if(p.length!==3)return null;
@@ -413,10 +412,7 @@ function getSunTimes(dateStr,lat,lon){
   if(cosW>1||cosW<-1)return null;
   const w0=Math.acos(cosW)*deg;
   const jRise=jTransit-w0/360,jSet=jTransit+w0/360;
-  const toLocalMins=j=>{
-    let hrs=((j-Math.floor(j))*24+12+tz)%24;if(hrs<0)hrs+=24;
-    return Math.round(hrs*60);
-  };
+  const toLocalMins=j=>{let hrs=((j-Math.floor(j))*24+12+tz)%24;if(hrs<0)hrs+=24;return Math.round(hrs*60)};
   const fmtM=m=>{const hh=String(Math.floor(m/60)%24).padStart(2,'0'),mm=String(m%60).padStart(2,'0');return hh+':'+mm};
   const rM=toLocalMins(jRise),sM=toLocalMins(jSet);
   return{rise:fmtM(rM),set:fmtM(sM),riseMin:rM,setMin:sM};
@@ -433,7 +429,7 @@ function getGoldenRelation(sun,timeStr){
 
 function switchTab(t,el){
   document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));
-  document.getElementById('scr-'+t).classList.add('act');
+  const target=document.getElementById('scr-'+t);if(target)target.classList.add('act');
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('act'));
   if(el)el.classList.add('act');
   if(t==='trips')renderTrips();
@@ -604,7 +600,7 @@ function renderDetail(){
   const st='★'.repeat(tr.rating)+'☆'.repeat(5-tr.rating);let wh='';
   const sun=getSunTimes(tr.date,tr.lat,tr.lon);
   const sunRow=sun?('<div>🌅 <b>Восход:</b> '+sun.rise+' • 🌇 <b>Закат:</b> '+sun.set+'</div>'):'';
-    if(tr.weatherLoaded&&tr.weatherSummary){
+  if(tr.weatherLoaded&&tr.weatherSummary){
     const w=tr.weatherSummary;
     wh='<div class="wb" style="margin-top:10px;margin-bottom:0"><div class="wsum" onclick="this.parentElement.classList.toggle(\'open\')"><span>🌤 Погода дня, тренды и восход/закат</span><span>▾</span></div><div class="wbody"><div class="dp"><div class="pi"><b>Утро 08:00</b><br>'+w.morning.temp+'°C, '+w.morning.pressMm+'мм<br>'+w.morning.windDir+w.morning.windMs+'м/с<br><span style="color:var(--mut)">'+w.morning.cond+'</span></div><div class="pi"><b>День 14:00</b><br>'+w.day.temp+'°C, '+w.day.pressMm+'мм<br>'+w.day.windDir+w.day.windMs+'м/с<br><span style="color:var(--mut)">'+w.day.cond+'</span></div><div class="pi"><b>Вечер 20:00</b><br>'+w.evening.temp+'°C, '+w.evening.pressMm+'мм<br>'+w.evening.windDir+w.evening.windMs+'м/с<br><span style="color:var(--mut)">'+w.evening.cond+'</span></div></div><div class="tb"><div>📉 <b>Давление (3 дн):</b> '+w.pressTrend+' • 🌙 '+w.moon+'</div><div>🌡 <b>Воздух (3 дн):</b> '+w.tempTrend+'</div><div>🌬 <b>Ветер (3д ➔ выезд):</b> '+w.windChain+'</div>'+sunRow+'</div></div></div>';
   }else if(sunRow){
@@ -722,6 +718,7 @@ function deleteCatch(){
 }
 function saveTrips(){localStorage.setItem('fishing_trips_v4',JSON.stringify(trips))}
 function popSpots(){const s=document.getElementById('fSpot'),sp=[...new Set(trips.map(t=>t.spotName).filter(Boolean))];s.innerHTML='<option value="ALL">Все водоемы</option>'+sp.map(x=>'<option value="'+x+'">'+x+'</option>').join('')}
+
 function renderTrophies(){
   const box=document.getElementById('trophiesOut');
   const species=['Щука','Судак','Окунь','Жерех'];
@@ -830,7 +827,6 @@ function exportCSV(){
   toast('Таблица для Excel скачана!');
 }
 function exportGPX(){
-  function exportGPX(){
   const p=document.getElementById('gpxPeriod')?.value||'ALL';
   let list=trips;
   if(p==='LAST')list=trips.length?[trips[0]]:[];
@@ -939,3 +935,4 @@ renderTrips();
 </script>
 </body>
 </html>
+
